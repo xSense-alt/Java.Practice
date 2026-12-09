@@ -5,6 +5,7 @@ import java.util.Arrays;
 public class Practice10 {
 
     public static void main(String[] args) {
+        System.out.println("=== ПРАКТИЧНА РОБОТА №10 (Завдання 1-40) ===");
         runBlock1();
         runBlock2();
         runBlock3();
@@ -12,1153 +13,1161 @@ public class Practice10 {
         runBlock5();
     }
 
+    // ==================== БЛОК 1 (Завдання 1-8) ====================
+
     private static void runBlock1() {
-        System.out.println("\n--- БЛОК 1: Динамічний поліморфізм та поліморфні масиви (Завдання 1-8) ---");
-
-        PaymentInstrument[] payments = {
-            new BankCardInstrument("Іван Петренко"),
-            new CryptoTokenInstrument("Олена Коваль", 35.0),
-            new IbanDirectInstrument("ТОВ 'ТехноСвіт'")
+        // Завдання 1
+        PayableInstrument[] gateway = {
+            new CardGateway("Клієнт 1"),
+            new WalletGateway("Клієнт 2", 40.0),
+            new TransferGateway("Клієнт 3")
         };
-        double totalPayments = 0;
-        for (PaymentInstrument p : payments) {
-            totalPayments += p.processPayment(10000.0);
+        double sumPay = 0.0;
+        for (PayableInstrument item : gateway) {
+            sumPay += item.pay(10000.0);
         }
-        System.out.printf("[Завдання 1] Сумарні витрати по 3 платіжних інструментах: %.2f грн%n", totalPayments);
+        System.out.printf("Завдання 1: сума по 3 оплатах = %.2f грн%n", sumPay);
 
-        Shape2D[] shapes = {
-            new CircleShape(3.0),
-            new RectangleShape(4.0, 7.0),
-            new EquilateralTriangleShape(6.0)
+        // Завдання 2
+        Figure2D[] figures = {
+            new RoundFigure(4.0),
+            new BoxFigure(5.0, 6.0),
+            new RegularTriangleFigure(6.0)
         };
-        Shape2D maxShape = findMaxAreaShape(shapes);
-        System.out.printf("[Завдання 2] Фігура з найбільшою площею: %s (S = %.2f)%n",
-                maxShape.getClass().getSimpleName(), maxShape.getArea());
+        Figure2D largest = widestArea(figures);
+        System.out.printf("Завдання 2: найбільша площа у %s = %.2f%n",
+                largest.getClass().getSimpleName(), largest.area());
 
-        VectorMathOverload overload = new VectorMathOverload();
-        double n1 = overload.norm(-5.0);
-        double n2 = overload.norm(3.0, 4.0);
-        double n3 = overload.norm(new double[]{1.0, 2.0, 2.0});
-        BinaryOperation[] ops = {new AddOp(), new MultiplyOp(), new HypotenuseOp()};
-        System.out.printf("[Завдання 3] Overloading норми: %.1f, %.1f, %.1f | Overriding (3, 4): ", n1, n2, n3);
-        for (BinaryOperation op : ops) {
-            System.out.printf("%s=%.1f ", op.getClass().getSimpleName(), op.apply(3.0, 4.0));
+        // Завдання 3
+        NormCalculator norms = new NormCalculator();
+        double v1 = norms.lengthOf(-7.0);
+        double v2 = norms.lengthOf(3.0, 4.0);
+        double v3 = norms.lengthOf(new double[]{2.0, 3.0, 6.0});
+        MathAction[] actions = {new SumAction(), new ProdAction(), new DistAction()};
+        System.out.printf("Завдання 3: норми=%.1f, %.1f, %.1f; дії(3,4): ", v1, v2, v3);
+        for (MathAction act : actions) {
+            System.out.print(act.getClass().getSimpleName() + "=" + act.eval(3.0, 4.0) + " ");
         }
         System.out.println();
 
-        NotificationSender[] senders = {
-            new EmailSender("admin@company.ua"),
-            new SmsSender("+380671234567"),
-            new TelegramBotSender("@devops_alert")
+        // Завдання 4
+        AlertChannel[] channels = {
+            new MailChannel("ops@site.ua"),
+            new TextMessageChannel("+380501112233"),
+            new ChatBotChannel("alerts_room")
         };
-        System.out.println("[Завдання 4] Розсилка тривоги:");
-        broadcastAlert(senders, "Увага! Критичне навантаження на сервер кластера EU-Central-1 перевищило 95%.");
+        System.out.println("Завдання 4:");
+        sendMassAlert(channels, "Перевірка системи сповіщень — повідомлення для всіх каналів доставки.");
 
-        ShippingTariff[] tariffs = {
-            new RoadTruckTariff(),
-            new AirCargoTariff(),
-            new RailFreightTariff()
-        };
-        ShippingTariff bestTariff = tariffs[0];
-        for (ShippingTariff t : tariffs) {
-            if (t.calculateCost(250, 600) < bestTariff.calculateCost(250, 600)) {
-                bestTariff = t;
+        // Завдання 5
+        DeliveryRate[] rates = {new TruckRate(), new PlaneRate(), new TrainRate()};
+        DeliveryRate best = rates[0];
+        for (DeliveryRate r : rates) {
+            if (r.cost(250.0, 600.0) < best.cost(250.0, 600.0)) {
+                best = r;
             }
         }
-        System.out.printf("[Завдання 5] Найвигідніший тариф (250 кг, 600 км): %s (%.2f грн)%n",
-                bestTariff.getClass().getSimpleName(), bestTariff.calculateCost(250, 600));
+        System.out.printf("Завдання 5: кращий тариф = %s (%.2f грн)%n",
+                best.getClass().getSimpleName(), best.cost(250.0, 600.0));
 
-        DifferentiableFunction[] funcs = {
-            new QuadraticParabola(2.0, -3.0, 1.0),
-            new NaturalLogFunction(5.0),
-            new ExponentialGrowth(1.5, 0.5)
+        // Завдання 6
+        RealFunction[] realFuncs = {
+            new ParabolaFn(2.0, -3.0, 1.0),
+            new LogFn(5.0),
+            new ExpFn(1.5, 0.5)
         };
-        System.out.print("[Завдання 6] Функції та похідні в x=2.0: ");
-        for (DifferentiableFunction fn : funcs) {
-            System.out.printf("%s[f=%.2f, f'=%.2f] ", fn.getClass().getSimpleName(), fn.f(2.0), fn.derivativeAt(2.0));
+        System.out.print("Завдання 6 (x=2.0): ");
+        for (RealFunction rf : realFuncs) {
+            System.out.printf("%s[y=%.2f, dy=%.2f] ", rf.getClass().getSimpleName(), rf.valueAt(2.0), rf.slopeAt(2.0));
         }
         System.out.println();
 
-        UiWidget[] widgets = {
-            new ButtonWidget("btn-submit", 120, 40, "Відправити"),
-            new TextInputWidget("inp-email", 250, 35, "Введіть email..."),
-            new ProgressBarWidget("pb-load", 300, 20, 75)
+        // Завдання 7
+        PageElement[] elements = {
+            new ActionButton("b1", 100, 36, "Натисни"),
+            new InputField("i1", 180, 30, "Логін"),
+            new MeterBar("m1", 200, 18, 50)
         };
-        String html = buildHtmlPage(widgets);
-        System.out.println("[Завдання 7] Згенеровано HTML довжиною " + html.length() + " символів.");
+        String markup = renderDocument(elements);
+        System.out.println("Завдання 7: довжина HTML = " + markup.length());
 
-        IndustrialAsset[] assets = {
-            new LinearDepreciationAsset("ЧПУ Верстат", 500000.0, 10),
-            new DecliningBalanceAsset("Промисловий робот", 800000.0, 8, 0.20)
+        // Завдання 8
+        EquipmentItem[] shopItems = {
+            new StraightLineItem("Станок", 500000.0, 10),
+            new AcceleratedItem("Маніпулятор", 800000.0, 8, 0.2)
         };
-        double totalBookValue = 0;
-        for (IndustrialAsset a : assets) {
-            totalBookValue += a.getBookValueAfterYears(3);
+        double leftValue = 0.0;
+        for (EquipmentItem eq : shopItems) {
+            leftValue += eq.valueAfter(3);
         }
-        System.out.printf("[Завдання 8] Залишкова вартість цеху через 3 роки: %.2f грн%n", totalBookValue);
+        System.out.printf("Завдання 8: залишок через 3 роки = %.2f грн%n", leftValue);
     }
 
-    static abstract class PaymentInstrument {
-        private final String payerName;
-        public PaymentInstrument(String payerName) { this.payerName = payerName; }
-        public String getPayerName() { return payerName; }
-        public abstract double calculateFee(double amount);
-        public double processPayment(double amount) { return amount + calculateFee(amount); }
+    static abstract class PayableInstrument {
+        private final String payer;
+        protected PayableInstrument(String payer) { this.payer = payer; }
+        public String getPayer() { return payer; }
+        public abstract double fee(double amount);
+        public double pay(double amount) { return amount + fee(amount); }
     }
-    static class BankCardInstrument extends PaymentInstrument {
-        public BankCardInstrument(String payerName) { super(payerName); }
-        @Override public double calculateFee(double amount) { return amount * 0.015 + 5.0; }
+    static class CardGateway extends PayableInstrument {
+        CardGateway(String payer) { super(payer); }
+        @Override public double fee(double amount) { return amount * 0.015 + 5.0; }
     }
-    static class CryptoTokenInstrument extends PaymentInstrument {
-        private final double gasFeeUah;
-        public CryptoTokenInstrument(String payerName, double gasFeeUah) { super(payerName); this.gasFeeUah = gasFeeUah; }
-        @Override public double calculateFee(double amount) { return gasFeeUah; }
+    static class WalletGateway extends PayableInstrument {
+        private final double networkFee;
+        WalletGateway(String payer, double networkFee) { super(payer); this.networkFee = networkFee; }
+        @Override public double fee(double amount) { return networkFee; }
     }
-    static class IbanDirectInstrument extends PaymentInstrument {
-        public IbanDirectInstrument(String payerName) { super(payerName); }
-        @Override public double calculateFee(double amount) { return amount <= 50000.0 ? 0.0 : amount * 0.005; }
-    }
-
-    static abstract class Shape2D {
-        public abstract double getArea();
-        public abstract double getPerimeter();
-    }
-    static class CircleShape extends Shape2D {
-        private final double r;
-        public CircleShape(double r) { this.r = r; }
-        public double getDiameter() { return 2 * r; }
-        @Override public double getArea() { return Math.PI * r * r; }
-        @Override public double getPerimeter() { return 2 * Math.PI * r; }
-    }
-    static class RectangleShape extends Shape2D {
-        private final double a, b;
-        public RectangleShape(double a, double b) { this.a = a; this.b = b; }
-        public double getDiagonal() { return Math.hypot(a, b); }
-        public boolean isSquare() { return Math.abs(a - b) < 1e-9; }
-        @Override public double getArea() { return a * b; }
-        @Override public double getPerimeter() { return 2 * (a + b); }
-    }
-    static class EquilateralTriangleShape extends Shape2D {
-        private final double a;
-        public EquilateralTriangleShape(double a) { this.a = a; }
-        @Override public double getArea() { return (Math.sqrt(3.0) / 4.0) * a * a; }
-        @Override public double getPerimeter() { return 3 * a; }
-    }
-    public static Shape2D findMaxAreaShape(Shape2D[] shapes) {
-        Shape2D best = shapes[0];
-        for (Shape2D s : shapes) {
-            if (s.getArea() > best.getArea()) best = s;
-        }
-        return best;
+    static class TransferGateway extends PayableInstrument {
+        TransferGateway(String payer) { super(payer); }
+        @Override public double fee(double amount) { return amount <= 50000.0 ? 0.0 : amount * 0.005; }
     }
 
-    static class VectorMathOverload {
-        public double norm(double x) { return Math.abs(x); }
-        public double norm(double x, double y) { return Math.hypot(x, y); }
-        public double norm(double[] v) {
-            double sum = 0;
-            for (double val : v) sum += val * val;
-            return Math.sqrt(sum);
+    static abstract class Figure2D {
+        public abstract double area();
+        public abstract double perimeter();
+    }
+    static class RoundFigure extends Figure2D {
+        private final double radius;
+        RoundFigure(double radius) { this.radius = radius; }
+        public double diameter() { return 2.0 * radius; }
+        @Override public double area() { return Math.PI * radius * radius; }
+        @Override public double perimeter() { return 2.0 * Math.PI * radius; }
+    }
+    static class BoxFigure extends Figure2D {
+        private final double width, height;
+        BoxFigure(double width, double height) { this.width = width; this.height = height; }
+        public double diagonal() { return Math.hypot(width, height); }
+        public boolean squareCheck() { return Math.abs(width - height) < 1e-9; }
+        @Override public double area() { return width * height; }
+        @Override public double perimeter() { return 2.0 * (width + height); }
+    }
+    static class RegularTriangleFigure extends Figure2D {
+        private final double side;
+        RegularTriangleFigure(double side) { this.side = side; }
+        @Override public double area() { return (Math.sqrt(3.0) / 4.0) * side * side; }
+        @Override public double perimeter() { return 3.0 * side; }
+    }
+    static Figure2D widestArea(Figure2D[] arr) {
+        Figure2D top = arr[0];
+        for (Figure2D f : arr) {
+            if (f != null && f.area() > top.area()) top = f;
         }
-    }
-    static abstract class BinaryOperation {
-        public abstract double apply(double a, double b);
-    }
-    static class AddOp extends BinaryOperation { @Override public double apply(double a, double b) { return a + b; } }
-    static class MultiplyOp extends BinaryOperation { @Override public double apply(double a, double b) { return a * b; } }
-    static class HypotenuseOp extends BinaryOperation { @Override public double apply(double a, double b) { return Math.hypot(a, b); } }
-
-    static abstract class NotificationSender {
-        private final String recipient;
-        public NotificationSender(String recipient) { this.recipient = recipient; }
-        public String getRecipient() { return recipient; }
-        public abstract String send(String message);
-    }
-    static class EmailSender extends NotificationSender {
-        public EmailSender(String recipient) { super(recipient); }
-        @Override public String send(String message) {
-            return "[Email -> " + getRecipient() + "] Subject: ALERT | " + message;
-        }
-    }
-    static class SmsSender extends NotificationSender {
-        public SmsSender(String recipient) { super(recipient); }
-        @Override public String send(String message) {
-            String trimmed = message.length() > 70 ? message.substring(0, 67) + "..." : message;
-            return "[SMS -> " + getRecipient() + "] " + trimmed;
-        }
-    }
-    static class TelegramBotSender extends NotificationSender {
-        public TelegramBotSender(String recipient) { super(recipient); }
-        @Override public String send(String message) {
-            return "[TG -> " + getRecipient() + "] ALERT: `" + message + "`";
-        }
-    }
-    public static void broadcastAlert(NotificationSender[] senders, String alertText) {
-        for (NotificationSender s : senders) {
-            System.out.println("   " + s.send(alertText));
-        }
+        return top;
     }
 
-    static abstract class ShippingTariff {
-        public abstract double calculateCost(double weightKg, double distanceKm);
-    }
-    static class RoadTruckTariff extends ShippingTariff {
-        @Override public double calculateCost(double w, double d) { return 15.0 * d + 2.5 * w; }
-    }
-    static class AirCargoTariff extends ShippingTariff {
-        @Override public double calculateCost(double w, double d) { return 45.0 * d + 18.0 * w + 500.0; }
-    }
-    static class RailFreightTariff extends ShippingTariff {
-        @Override public double calculateCost(double w, double d) { return 1200.0 + 4.0 * d + 0.8 * w; }
-    }
-
-    static abstract class DifferentiableFunction {
-        public abstract double f(double x);
-        public double derivativeAt(double x) {
-            double h = 1e-5;
-            return (f(x + h) - f(x - h)) / (2.0 * h);
+    static class NormCalculator {
+        double lengthOf(double x) { return Math.abs(x); }
+        double lengthOf(double x, double y) { return Math.hypot(x, y); }
+        double lengthOf(double[] coords) {
+            double s = 0.0;
+            for (double c : coords) s += c * c;
+            return Math.sqrt(s);
         }
     }
-    static class QuadraticParabola extends DifferentiableFunction {
+    static abstract class MathAction {
+        public abstract double eval(double a, double b);
+    }
+    static class SumAction extends MathAction {
+        @Override public double eval(double a, double b) { return a + b; }
+    }
+    static class ProdAction extends MathAction {
+        @Override public double eval(double a, double b) { return a * b; }
+    }
+    static class DistAction extends MathAction {
+        @Override public double eval(double a, double b) { return Math.hypot(a, b); }
+    }
+
+    static abstract class AlertChannel {
+        private final String target;
+        protected AlertChannel(String target) { this.target = target; }
+        protected String target() { return target; }
+        public abstract String push(String text);
+    }
+    static class MailChannel extends AlertChannel {
+        MailChannel(String target) { super(target); }
+        @Override public String push(String text) { return "[Пошта -> " + target() + "] Тема: Тривога | " + text; }
+    }
+    static class TextMessageChannel extends AlertChannel {
+        TextMessageChannel(String target) { super(target); }
+        @Override public String push(String text) {
+            String cut = text.length() > 70 ? text.substring(0, 67) + "..." : text;
+            return "[SMS -> " + target() + "] " + cut;
+        }
+    }
+    static class ChatBotChannel extends AlertChannel {
+        ChatBotChannel(String target) { super(target); }
+        @Override public String push(String text) { return "[Бот -> " + target() + "] **ALERT**: " + text; }
+    }
+    static void sendMassAlert(AlertChannel[] list, String text) {
+        for (AlertChannel ch : list) {
+            System.out.println("  " + ch.push(text));
+        }
+    }
+
+    static abstract class DeliveryRate {
+        public abstract double cost(double kg, double km);
+    }
+    static class TruckRate extends DeliveryRate {
+        @Override public double cost(double kg, double km) { return 15.0 * km + 2.5 * kg; }
+    }
+    static class PlaneRate extends DeliveryRate {
+        @Override public double cost(double kg, double km) { return 45.0 * km + 18.0 * kg + 500.0; }
+    }
+    static class TrainRate extends DeliveryRate {
+        @Override public double cost(double kg, double km) { return 1200.0 + 4.0 * km + 0.8 * kg; }
+    }
+
+    static abstract class RealFunction {
+        public abstract double valueAt(double x);
+        public double slopeAt(double x) {
+            double step = 1e-5;
+            return (valueAt(x + step) - valueAt(x - step)) / (2.0 * step);
+        }
+    }
+    static class ParabolaFn extends RealFunction {
         private final double a, b, c;
-        public QuadraticParabola(double a, double b, double c) { this.a = a; this.b = b; this.c = c; }
-        @Override public double f(double x) { return a * x * x + b * x + c; }
+        ParabolaFn(double a, double b, double c) { this.a = a; this.b = b; this.c = c; }
+        @Override public double valueAt(double x) { return a * x * x + b * x + c; }
     }
-    static class NaturalLogFunction extends DifferentiableFunction {
-        private final double k;
-        public NaturalLogFunction(double k) { this.k = k; }
-        @Override public double f(double x) { return x > 0 ? k * Math.log(x) : Double.NaN; }
+    static class LogFn extends RealFunction {
+        private final double factor;
+        LogFn(double factor) { this.factor = factor; }
+        @Override public double valueAt(double x) { return x > 0.0 ? factor * Math.log(x) : Double.NaN; }
     }
-    static class ExponentialGrowth extends DifferentiableFunction {
-        private final double a, lambda;
-        public ExponentialGrowth(double a, double lambda) { this.a = a; this.lambda = lambda; }
-        @Override public double f(double x) { return a * Math.exp(lambda * x); }
-    }
-
-    static abstract class UiWidget {
-        protected final String id;
-        protected final int width, height;
-        public UiWidget(String id, int width, int height) { this.id = id; this.width = width; this.height = height; }
-        public abstract String renderHtml();
-    }
-    static class ButtonWidget extends UiWidget {
-        private final String label;
-        public ButtonWidget(String id, int w, int h, String label) { super(id, w, h); this.label = label; }
-        @Override public String renderHtml() {
-            return String.format("<button id='%s' style='width:%dpx;height:%dpx'>%s</button>", id, width, height, label);
-        }
-    }
-    static class TextInputWidget extends UiWidget {
-        private final String placeholder;
-        public TextInputWidget(String id, int w, int h, String placeholder) { super(id, w, h); this.placeholder = placeholder; }
-        @Override public String renderHtml() {
-            return String.format("<input id='%s' placeholder='%s' style='width:%dpx;height:%dpx'/>", id, placeholder, width, height);
-        }
-    }
-    static class ProgressBarWidget extends UiWidget {
-        private final int progressPercent;
-        public ProgressBarWidget(String id, int w, int h, int p) { super(id, w, h); this.progressPercent = Math.max(0, Math.min(100, p)); }
-        @Override public String renderHtml() {
-            return String.format("<progress id='%s' value='%d' max='100' style='width:%dpx;height:%dpx'></progress>", id, progressPercent, width, height);
-        }
-    }
-    public static String buildHtmlPage(UiWidget[] pageElements) {
-        StringBuilder sb = new StringBuilder("<html><body>\n");
-        for (UiWidget w : pageElements) sb.append("  ").append(w.renderHtml()).append("\n");
-        return sb.append("</body></html>").toString();
+    static class ExpFn extends RealFunction {
+        private final double amp, rate;
+        ExpFn(double amp, double rate) { this.amp = amp; this.rate = rate; }
+        @Override public double valueAt(double x) { return amp * Math.exp(rate * x); }
     }
 
-    static abstract class IndustrialAsset {
-        private final String name;
-        protected final double initialCost;
-        protected final int usefulLifeYears;
-        public IndustrialAsset(String name, double initialCost, int usefulLifeYears) {
-            this.name = name; this.initialCost = initialCost; this.usefulLifeYears = usefulLifeYears;
-        }
-        public String getName() { return name; }
-        public abstract double getBookValueAfterYears(int years);
+    static abstract class PageElement {
+        protected final String elemId;
+        protected final int w, h;
+        protected PageElement(String elemId, int w, int h) { this.elemId = elemId; this.w = w; this.h = h; }
+        public abstract String toHtml();
     }
-    static class LinearDepreciationAsset extends IndustrialAsset {
-        public LinearDepreciationAsset(String name, double cost, int life) { super(name, cost, life); }
-        @Override public double getBookValueAfterYears(int years) {
-            double factor = Math.max(0.0, 1.0 - (double) years / usefulLifeYears);
-            return initialCost * factor;
+    static class ActionButton extends PageElement {
+        private final String caption;
+        ActionButton(String id, int w, int h, String caption) { super(id, w, h); this.caption = caption; }
+        @Override public String toHtml() { return "<button id='" + elemId + "'>" + caption + "</button>"; }
+    }
+    static class InputField extends PageElement {
+        private final String hint;
+        InputField(String id, int w, int h, String hint) { super(id, w, h); this.hint = hint; }
+        @Override public String toHtml() { return "<input id='" + elemId + "' placeholder='" + hint + "'/>"; }
+    }
+    static class MeterBar extends PageElement {
+        private final int percent;
+        MeterBar(String id, int w, int h, int percent) {
+            super(id, w, h);
+            this.percent = Math.max(0, Math.min(100, percent));
+        }
+        @Override public String toHtml() { return "<progress id='" + elemId + "' value='" + percent + "' max='100'></progress>"; }
+    }
+    static String renderDocument(PageElement[] nodes) {
+        StringBuilder out = new StringBuilder("<html><body>");
+        for (PageElement n : nodes) out.append(n.toHtml());
+        out.append("</body></html>");
+        return out.toString();
+    }
+
+    static abstract class EquipmentItem {
+        private final String title;
+        protected final double startPrice;
+        protected final int lifeYears;
+        protected EquipmentItem(String title, double startPrice, int lifeYears) {
+            this.title = title; this.startPrice = startPrice; this.lifeYears = lifeYears;
+        }
+        public String title() { return title; }
+        public abstract double valueAfter(int years);
+    }
+    static class StraightLineItem extends EquipmentItem {
+        StraightLineItem(String title, double startPrice, int lifeYears) { super(title, startPrice, lifeYears); }
+        @Override public double valueAfter(int years) {
+            return startPrice * Math.max(0.0, 1.0 - (double) years / lifeYears);
         }
     }
-    static class DecliningBalanceAsset extends IndustrialAsset {
-        private final double rate;
-        public DecliningBalanceAsset(String name, double cost, int life, double rate) { super(name, cost, life); this.rate = rate; }
-        @Override public double getBookValueAfterYears(int years) {
-            return initialCost * Math.pow(1.0 - rate, years);
+    static class AcceleratedItem extends EquipmentItem {
+        private final double coeff;
+        AcceleratedItem(String title, double startPrice, int lifeYears, double coeff) {
+            super(title, startPrice, lifeYears); this.coeff = coeff;
         }
+        @Override public double valueAfter(int years) { return startPrice * Math.pow(1.0 - coeff, years); }
     }
+
+    // ==================== БЛОК 2 (Завдання 9-16) ====================
 
     private static void runBlock2() {
-        System.out.println("\n--- БЛОК 2: Інтерфейси, константи, default/static та множинна реалізація (Завдання 9-16) ---");
+        // Завдання 9
+        ValuedEntity[] valued = {new GoldVault(120.5), new RouteSegment(480.0), new ProcessorCore(4.8)};
+        System.out.printf("Завдання 9: середнє = %.2f%n", averageValue(valued));
 
-        Measurable[] items = { new BankVault(120.5), new HighwayRoute(480.0), new CpuCore(4.8) };
-        System.out.printf("[Завдання 9] Середнє по Measurable[]: %.2f%n", computeAverage(items));
+        // Завдання 10
+        PowerSource[] sources = {new MovingMass(1000.0, 20.0), new AccumulatorPack(5000.0)};
+        System.out.printf("Завдання 10: %.4f та %.4f кВт*год%n", sources[0].toKwh(), sources[1].toKwh());
 
-        EnergyConvertible[] energies = { new KineticBody(1000.0, 20.0), new BatteryCell(5000.0) };
-        System.out.printf("[Завдання 10] Енергія тіла: %.4f кВт·год | Батареї: %.4f кВт·год%n",
-                energies[0].getEnergyKwh(), energies[1].getEnergyKwh());
+        // Завдання 11
+        HybridDrone rescue = new HybridDrone("50.45, 30.52");
+        flyCheck(rescue);
+        swimCheck(rescue);
+        gpsCheck(rescue);
 
-        AmphibiousRescueDrone drone = new AmphibiousRescueDrone("50.4501 N, 30.5234 E");
-        testFlight(drone);
-        testDiving(drone);
-        logPosition(drone);
+        // Завдання 12
+        InputRule mailRule = new MailRule();
+        InputRule numRule = new PositiveNumRule();
+        System.out.printf("Завдання 12: %s | %s | %b%n",
+                mailRule.checkOrElse("wrong", "stub@ua.com"),
+                numRule.checkOrElse("15", "0"),
+                InputRule.hasText("abc"));
 
-        DataValidator emailVal = new EmailValidator();
-        DataValidator numVal = new PositiveNumberValidator();
-        System.out.printf("[Завдання 12] Email: '%s' | Number: '%s' | Blank check: %b%n",
-                emailVal.validateOrDefault("bad-email", "default@domain.ua"),
-                numVal.validateOrDefault("42.5", "0"),
-                DataValidator.isNotNullOrBlank("Java 21"));
+        // Завдання 13
+        DualBeacon siren = new DualBeacon();
+        System.out.println("Завдання 13: " + siren.signal());
 
-        EmergencyBeacon beacon = new EmergencyBeacon();
-        System.out.println("[Завдання 13] Diamond Problem вирішено: " + beacon.emitAlert());
+        // Завдання 14
+        DealContract deal = new DealContract("SIG-77");
+        boolean ran = deal.checkKey("SIG-77") && deal.run(12000.0);
+        System.out.println("Завдання 14: виконано=" + ran + " (" + deal.history() + ")");
 
-        EscrowSmartContract contract = new EscrowSmartContract("0xSECRET");
-        boolean ok = contract.verifySignature("0xSECRET") && contract.executeContract(21000);
-        System.out.println("[Завдання 14] SmartContract виконано: " + ok + " | " + contract.getAuditTrail());
+        // Завдання 15
+        MovableShape[] scene = {new RectZone(0, 0, 10, 5), new DiscZone(2, 2, 4)};
+        shiftAndScaleAll(scene, 4.0, 1.0, 2.0);
+        System.out.println("Завдання 15: оброблено фігур = " + scene.length);
 
-        Transformable2D[] scene = { new BoundingBox(0, 0, 10, 5), new CircleRegion(2, 2, 4) };
-        applyGlobalTransform(scene, 5.0, -2.0, 2.0);
-        System.out.println("[Завдання 15] Глобальна трансформація застосована до " + scene.length + " об'єктів.");
-
-        DataExportable[] records = {
-            new StudentGradeRecord("Богдан", 101, 94.5),
-            new WeatherObservation("Чернігів", 12.4, 78)
+        // Завдання 16
+        ExportableRow[] rows = {
+            new GradeEntry("Учень", 101, 91.0),
+            new ClimateEntry("Місто", 10.5, 68)
         };
-        System.out.println("[Завдання 16] Експорт у JSON / CSV:");
-        for (DataExportable r : records) {
-            System.out.println("   JSON: " + r.toJson() + " | CSV: " + r.toCsvRow());
+        for (ExportableRow row : rows) {
+            System.out.println("Завдання 16: JSON=" + row.asJson() + " | CSV=" + row.asCsv());
         }
     }
 
-    interface Measurable { double getMeasure(); }
-    static class BankVault implements Measurable {
-        private final double goldKg;
-        public BankVault(double goldKg) { this.goldKg = goldKg; }
-        @Override public double getMeasure() { return goldKg; }
+    interface ValuedEntity { double measure(); }
+    static class GoldVault implements ValuedEntity {
+        private final double kg;
+        GoldVault(double kg) { this.kg = kg; }
+        @Override public double measure() { return kg; }
     }
-    static class HighwayRoute implements Measurable {
+    static class RouteSegment implements ValuedEntity {
         private final double km;
-        public HighwayRoute(double km) { this.km = km; }
-        @Override public double getMeasure() { return km; }
+        RouteSegment(double km) { this.km = km; }
+        @Override public double measure() { return km; }
     }
-    static class CpuCore implements Measurable {
+    static class ProcessorCore implements ValuedEntity {
         private final double ghz;
-        public CpuCore(double ghz) { this.ghz = ghz; }
-        @Override public double getMeasure() { return ghz; }
+        ProcessorCore(double ghz) { this.ghz = ghz; }
+        @Override public double measure() { return ghz; }
     }
-    public static double computeAverage(Measurable[] items) {
-        double sum = 0;
-        for (Measurable m : items) sum += m.getMeasure();
-        return items.length == 0 ? 0 : sum / items.length;
-    }
-
-    interface EnergyConvertible {
-        double SPEED_OF_LIGHT = 299_792_458.0;
-        double JOULES_PER_KWH = 3_600_000.0;
-        double getEnergyJoules();
-        default double getEnergyKwh() { return getEnergyJoules() / JOULES_PER_KWH; }
-    }
-    static class KineticBody implements EnergyConvertible {
-        private final double massKg, velocityMs;
-        public KineticBody(double massKg, double velocityMs) { this.massKg = massKg; this.velocityMs = velocityMs; }
-        @Override public double getEnergyJoules() { return 0.5 * massKg * velocityMs * velocityMs; }
-    }
-    static class BatteryCell implements EnergyConvertible {
-        private final double wattHours;
-        public BatteryCell(double wattHours) { this.wattHours = wattHours; }
-        @Override public double getEnergyJoules() { return wattHours * 3600.0; }
+    static double averageValue(ValuedEntity[] list) {
+        if (list == null || list.length == 0) return 0.0;
+        double sum = 0.0;
+        for (ValuedEntity v : list) sum += v.measure();
+        return sum / list.length;
     }
 
-    interface Flyable { void takeOff(); double getMaxAltitude(); }
-    interface Swimmable { void dive(double depthMeters); double getMaxDepth(); }
-    interface GpsTrackable { String getCoordinates(); }
-    static class AmphibiousRescueDrone implements Flyable, Swimmable, GpsTrackable {
-        private final String coords;
-        public AmphibiousRescueDrone(String coords) { this.coords = coords; }
-        @Override public void takeOff() {}
-        @Override public double getMaxAltitude() { return 1500.0; }
-        @Override public void dive(double depthMeters) {}
-        @Override public double getMaxDepth() { return 50.0; }
-        @Override public String getCoordinates() { return coords; }
+    interface PowerSource {
+        double LIGHT_SPEED = 299_792_458.0;
+        double KWH_JOULES = 3_600_000.0;
+        double energyJoules();
+        default double toKwh() { return energyJoules() / KWH_JOULES; }
     }
-    private static void testFlight(Flyable f) { f.takeOff(); }
-    private static void testDiving(Swimmable s) { s.dive(10.0); }
-    private static void logPosition(GpsTrackable g) {
-        System.out.println("[Завдання 11] Координати амфібійного дрона: " + g.getCoordinates());
+    static class MovingMass implements PowerSource {
+        private final double m, v;
+        MovingMass(double m, double v) { this.m = m; this.v = v; }
+        @Override public double energyJoules() { return 0.5 * m * v * v; }
+    }
+    static class AccumulatorPack implements PowerSource {
+        private final double wh;
+        AccumulatorPack(double wh) { this.wh = wh; }
+        @Override public double energyJoules() { return wh * 3600.0; }
     }
 
-    interface DataValidator {
-        boolean isValid(String input);
-        default String validateOrDefault(String input, String fallback) {
-            return isValid(input) ? input : fallback;
-        }
-        static boolean isNotNullOrBlank(String s) {
-            return s != null && !s.isBlank();
+    interface AirCapable { void liftOff(); double topAltitude(); }
+    interface WaterCapable { void submerge(double meters); double topDepth(); }
+    interface GeoTracked { String pos(); }
+    static class HybridDrone implements AirCapable, WaterCapable, GeoTracked {
+        private final String coordinates;
+        HybridDrone(String coordinates) { this.coordinates = coordinates; }
+        @Override public void liftOff() {}
+        @Override public double topAltitude() { return 1200.0; }
+        @Override public void submerge(double meters) {}
+        @Override public double topDepth() { return 40.0; }
+        @Override public String pos() { return coordinates; }
+    }
+    private static void flyCheck(AirCapable a) { a.liftOff(); }
+    private static void swimCheck(WaterCapable w) { w.submerge(5.0); }
+    private static void gpsCheck(GeoTracked g) { System.out.println("Завдання 11: gps=" + g.pos()); }
+
+    interface InputRule {
+        boolean valid(String raw);
+        default String checkOrElse(String raw, String defVal) { return valid(raw) ? raw : defVal; }
+        static boolean hasText(String s) { return s != null && !s.isBlank(); }
+    }
+    static class MailRule implements InputRule {
+        @Override public boolean valid(String raw) {
+            return InputRule.hasText(raw) && raw.indexOf('@') > 0 && raw.indexOf('.') > 0;
         }
     }
-    static class EmailValidator implements DataValidator {
-        @Override public boolean isValid(String input) {
-            return DataValidator.isNotNullOrBlank(input) && input.contains("@") && input.contains(".");
-        }
-    }
-    static class PositiveNumberValidator implements DataValidator {
-        @Override public boolean isValid(String input) {
-            if (!DataValidator.isNotNullOrBlank(input)) return false;
-            try { return Double.parseDouble(input) > 0; } catch (NumberFormatException e) { return false; }
+    static class PositiveNumRule implements InputRule {
+        @Override public boolean valid(String raw) {
+            if (!InputRule.hasText(raw)) return false;
+            try { return Double.parseDouble(raw) > 0.0; } catch (NumberFormatException ex) { return false; }
         }
     }
 
-    interface AcousticSignal { default String emitAlert() { return "Звукова сирена 110 дБ"; } }
-    interface OpticalSignal { default String emitAlert() { return "Стробоскопічний маячок"; } }
-    static class EmergencyBeacon implements AcousticSignal, OpticalSignal {
-        @Override public String emitAlert() {
-            return AcousticSignal.super.emitAlert() + " + " + OpticalSignal.super.emitAlert();
-        }
+    interface SoundAlarm { default String signal() { return "Звук тривоги"; } }
+    interface LightAlarm { default String signal() { return "Світло тривоги"; } }
+    static class DualBeacon implements SoundAlarm, LightAlarm {
+        @Override public String signal() { return SoundAlarm.super.signal() + " + " + LightAlarm.super.signal(); }
     }
 
-    interface Authenticatable { boolean verifySignature(String key); }
-    interface Auditable { String getAuditTrail(); }
-    interface BlockchainSmartContract extends Authenticatable, Auditable { boolean executeContract(double gasLimit); }
-    static class EscrowSmartContract implements BlockchainSmartContract {
-        private final String validKey;
-        private String log = "INIT";
-        public EscrowSmartContract(String validKey) { this.validKey = validKey; }
-        @Override public boolean verifySignature(String key) {
-            boolean ok = validKey.equals(key);
-            log += " -> AUTH(" + ok + ")";
+    interface SignCheckable { boolean checkKey(String key); }
+    interface LoggableTrail { String history(); }
+    interface ContractOps extends SignCheckable, LoggableTrail { boolean run(double gas); }
+    static class DealContract implements ContractOps {
+        private final String key;
+        private String trace = "START";
+        DealContract(String key) { this.key = key; }
+        @Override public boolean checkKey(String k) {
+            boolean ok = key.equals(k);
+            trace += "->KEY:" + ok;
             return ok;
         }
-        @Override public boolean executeContract(double gasLimit) {
-            if (gasLimit < 10000) return false;
-            log += " -> EXEC(gas=" + gasLimit + ")";
+        @Override public boolean run(double gas) {
+            if (gas < 5000.0) return false;
+            trace += "->RUN:" + gas;
             return true;
         }
-        @Override public String getAuditTrail() { return log; }
+        @Override public String history() { return trace; }
     }
 
-    interface Transformable2D {
-        void translate(double dx, double dy);
-        void scale(double factor);
+    interface MovableShape {
+        void move(double dx, double dy);
+        void zoom(double factor);
     }
-    static class BoundingBox implements Transformable2D {
+    static class RectZone implements MovableShape {
         private double x, y, w, h;
-        public BoundingBox(double x, double y, double w, double h) { this.x = x; this.y = y; this.w = w; this.h = h; }
-        @Override public void translate(double dx, double dy) { x += dx; y += dy; }
-        @Override public void scale(double factor) { w *= factor; h *= factor; }
+        RectZone(double x, double y, double w, double h) { this.x = x; this.y = y; this.w = w; this.h = h; }
+        @Override public void move(double dx, double dy) { x += dx; y += dy; }
+        @Override public void zoom(double factor) { w *= factor; h *= factor; }
     }
-    static class CircleRegion implements Transformable2D {
+    static class DiscZone implements MovableShape {
         private double x, y, r;
-        public CircleRegion(double x, double y, double r) { this.x = x; this.y = y; this.r = r; }
-        @Override public void translate(double dx, double dy) { x += dx; y += dy; }
-        @Override public void scale(double factor) { r *= factor; }
+        DiscZone(double x, double y, double r) { this.x = x; this.y = y; this.r = r; }
+        @Override public void move(double dx, double dy) { x += dx; y += dy; }
+        @Override public void zoom(double factor) { r *= factor; }
     }
-    public static void applyGlobalTransform(Transformable2D[] objects, double dx, double dy, double scaleFactor) {
-        for (Transformable2D obj : objects) {
-            obj.translate(dx, dy);
-            obj.scale(scaleFactor);
+    static void shiftAndScaleAll(MovableShape[] shapes, double dx, double dy, double factor) {
+        for (MovableShape s : shapes) {
+            s.move(dx, dy);
+            s.zoom(factor);
         }
     }
 
-    interface DataExportable {
-        String toJson();
-        String toCsvRow();
+    interface ExportableRow {
+        String asJson();
+        String asCsv();
     }
-    static class StudentGradeRecord implements DataExportable {
-        private final String name;
-        private final int group;
-        private final double gpa;
-        public StudentGradeRecord(String name, int group, double gpa) { this.name = name; this.group = group; this.gpa = gpa; }
-        @Override public String toJson() { return String.format("{\"name\":\"%s\",\"group\":%d,\"gpa\":%.1f}", name, group, gpa); }
-        @Override public String toCsvRow() { return String.format("%s,%d,%.1f", name, group, gpa); }
+    static class GradeEntry implements ExportableRow {
+        private final String student;
+        private final int grp;
+        private final double mark;
+        GradeEntry(String student, int grp, double mark) { this.student = student; this.grp = grp; this.mark = mark; }
+        @Override public String asJson() { return "{\"student\":\"" + student + "\",\"grp\":" + grp + ",\"mark\":" + mark + "}"; }
+        @Override public String asCsv() { return student + ";" + grp + ";" + mark; }
     }
-    static class WeatherObservation implements DataExportable {
-        private final String city;
-        private final double tempC;
-        private final int humidity;
-        public WeatherObservation(String city, double tempC, int humidity) { this.city = city; this.tempC = tempC; this.humidity = humidity; }
-        @Override public String toJson() { return String.format("{\"city\":\"%s\",\"tempC\":%.1f,\"humidity\":%d}", city, tempC, humidity); }
-        @Override public String toCsvRow() { return String.format("%s,%.1f,%d", city, tempC, humidity); }
+    static class ClimateEntry implements ExportableRow {
+        private final String place;
+        private final double temp;
+        private final int hum;
+        ClimateEntry(String place, double temp, int hum) { this.place = place; this.temp = temp; this.hum = hum; }
+        @Override public String asJson() { return "{\"place\":\"" + place + "\",\"temp\":" + temp + ",\"hum\":" + hum + "}"; }
+        @Override public String asCsv() { return place + ";" + temp + ";" + hum; }
     }
+
+    // ==================== БЛОК 3 (Завдання 17-24) ====================
 
     private static void runBlock3() {
-        System.out.println("\n--- БЛОК 3: abstract class vs interface та синергія extends + implements (Завдання 17-24) ---");
+        // Завдання 17
+        BaseBird[] flock = {new HawkBird(1.3), new PenguinBird(28.0)};
+        CanFly[] flying = {(CanFly) flock[0], new FreightJet(820.0)};
+        System.out.printf("Завдання 17: птахів=%d, літаків/крилатих=%d, швидкість=%.0f%n",
+                flock.length, flying.length, flying[1].airSpeed());
 
-        AbstractBird[] birds = { new Falcon(1.2), new EmperorPenguin(30.0) };
-        FlyableUnit[] flyers = { (FlyableUnit) birds[0], new CargoPlane(850.0) };
-        System.out.printf("[Завдання 17] Птахів: %d, Літаючих одиниць: %d (швидкість літака: %.0f км/год)%n",
-                birds.length, flyers.length, flyers[1].getFlightSpeedKmh());
+        // Завдання 18
+        BaseDevice[] homeDevices = {new CeilingLight("Зал", "L1", 60.0), new FloorWarmth("Санвузол", "W1", 1000.0)};
+        double watts = 0.0;
+        for (BaseDevice d : homeDevices) watts += d.wattsNow();
+        System.out.printf("Завдання 18: споживання = %.1f Вт%n", watts);
 
-        AbstractSmartAppliance[] appliances = {
-            new SmartLedChandelier("Вітальня", "Philips Hue", 60.0),
-            new SmartUnderfloorHeating("Ванна", "DeviSmart", 1200.0)
+        // Завдання 19
+        AssetBase[] holdings = {
+            new GrowthEquity("G1", 10, 4000.0),
+            new YieldEquity("Y1", 5, 12000.0, 100.0),
+            new DepositAccount("D1", 80000.0, 0.12)
         };
-        double totalWatts = 0;
-        for (AbstractSmartAppliance app : appliances) totalWatts += app.getCurrentWatts();
-        System.out.printf("[Завдання 18] Сумарне споживання розумного будинку: %.1f Вт%n", totalWatts);
+        double sumHoldings = 0.0;
+        for (AssetBase a : holdings) sumHoldings += a.currentWorth();
+        System.out.printf("Завдання 19: вартість = %.2f грн%n", sumHoldings);
 
-        AbstractFinancialInstrument[] portfolio = {
-            new TechGrowthStock("NVDA", 10, 5200.0),
-            new BlueChipStock("MSFT", 5, 16000.0, 120.0),
-            new FixedTermDeposit("UAH-DEP", 100000.0, 0.14)
+        // Завдання 20
+        PointVec p = new PointVec(3.0, 4.0);
+        TurnOperator turn90 = new TurnOperator(Math.PI / 2.0);
+        PointVec pRot = turn90.applyTo(p);
+        PointVec pBack = turn90.undoOn(pRot);
+        System.out.printf("Завдання 20: (%.1f,%.1f) -> (%.1f,%.1f) -> (%.1f,%.1f)%n",
+                p.x, p.y, pRot.x, pRot.y, pBack.x, pBack.y);
+
+        // Завдання 21
+        FleetVehicle[] park = {
+            new CityElectroBus("X1", 40, 300.0),
+            new QuarryTruck("X2", 20.0),
+            new UtilityVan("X3", 1.2, 5)
         };
-        double marketVal = 0;
-        for (AbstractFinancialInstrument fi : portfolio) marketVal += fi.getMarketValueUah();
-        System.out.printf("[Завдання 19] Загальна вартість портфеля: %.2f грн%n", marketVal);
+        System.out.println("Завдання 21: машин = " + park.length);
 
-        Vec2D v = new Vec2D(3.0, 4.0);
-        Rotation2DOperator rot = new Rotation2DOperator(Math.PI / 2.0);
-        Vec2D rotated = rot.transform(v);
-        Vec2D restored = rot.inverseTransform(rotated);
-        System.out.printf("[Завдання 20] Поворот (3,4) на 90° -> (%.2f, %.2f), назад -> (%.2f, %.2f)%n",
-                rotated.x, rotated.y, restored.x, restored.y);
+        // Завдання 22
+        TroopBase[] troops = {new MarksmanUnit("S1", 110), new MedicUnit("M1", 130), new KnightUnit("K1", 220)};
+        System.out.println("Завдання 22: бійців = " + troops.length);
 
-        AbstractVehicle[] fleet = {
-            new ElectricCityBus("AA1111EE", 45, 320.0),
-            new DieselDumpTruck("BC2222AA", 25.0),
-            new CargoPassengerVan("KA3333BB", 1.5, 6)
-        };
-        System.out.println("[Завдання 21] Автопарк спецтехніки сформовано: " + fleet.length + " од.");
+        // Завдання 23
+        LabInstrument[] labSet = {new BalanceScale("B1"), new MercuryGauge("G1")};
+        for (LabInstrument inst : labSet) inst.measure();
+        System.out.println("Завдання 23: приладів = " + labSet.length);
 
-        AbstractMilitaryUnit[] squad = {
-            new HeavySniper("Ghost", 120),
-            new CombatMedic("Doc", 140),
-            new PaladinCaptain("Uther", 250)
-        };
-        System.out.println("[Завдання 22] Загін готовий: " + squad.length + " юнітів.");
-
-        AbstractLabDevice[] lab = {
-            new ElectronicScale("LAB-01"),
-            new GlassThermometer("LAB-02")
-        };
-        for (AbstractLabDevice d : lab) d.performMeasurement();
-        System.out.println("[Завдання 23] Лабораторні вимірювання проведено.");
-
-        TextProcessor[] pipeline = {
-            new WhitespaceTrimmerProcessor(),
-            new CaesarCipherProcessor(3)
-        };
-        String text = "  Hello   Java  21  ";
-        for (TextProcessor tp : pipeline) text = tp.process(text);
-        System.out.println("[Завдання 24] Результат конвеєра тексту: '" + text + "'");
+        // Завдання 24
+        StringStep[] steps = {new SpaceCleaner(), new ShiftEncoder(2)};
+        String txt = "  Test   String  ";
+        for (StringStep st : steps) txt = st.transform(txt);
+        System.out.println("Завдання 24: '" + txt + "'");
     }
 
-    static abstract class AbstractBird {
-        protected final String species;
-        protected double weightKg;
-        public AbstractBird(String species, double weightKg) { this.species = species; this.weightKg = weightKg; }
-        public abstract String makeSound();
+    static abstract class BaseBird {
+        protected final String kind;
+        protected double massKg;
+        protected BaseBird(String kind, double massKg) { this.kind = kind; this.massKg = massKg; }
+        public abstract String voice();
     }
-    interface FlyableUnit { double getFlightSpeedKmh(); }
-    interface SwimmingUnit { double getDiveDepthMeters(); }
-    static class Falcon extends AbstractBird implements FlyableUnit {
-        public Falcon(double weightKg) { super("Сапсан", weightKg); }
-        @Override public String makeSound() { return "Кі-кі-кі!"; }
-        @Override public double getFlightSpeedKmh() { return 320.0; }
+    interface CanFly { double airSpeed(); }
+    interface CanSwim { double diveLimit(); }
+    static class HawkBird extends BaseBird implements CanFly {
+        HawkBird(double massKg) { super("Яструб", massKg); }
+        @Override public String voice() { return "Крик"; }
+        @Override public double airSpeed() { return 250.0; }
     }
-    static class EmperorPenguin extends AbstractBird implements SwimmingUnit {
-        public EmperorPenguin(double weightKg) { super("Імператорський пінгвін", weightKg); }
-        @Override public String makeSound() { return "Трубний крик"; }
-        @Override public double getDiveDepthMeters() { return 500.0; }
+    static class PenguinBird extends BaseBird implements CanSwim {
+        PenguinBird(double massKg) { super("Пінгвін", massKg); }
+        @Override public String voice() { return "Крик"; }
+        @Override public double diveLimit() { return 450.0; }
     }
-    static class CargoPlane implements FlyableUnit {
-        private final double speed;
-        public CargoPlane(double speed) { this.speed = speed; }
-        @Override public double getFlightSpeedKmh() { return speed; }
-    }
-
-    static abstract class AbstractSmartAppliance {
-        private final String room, model;
-        protected boolean poweredOn = true;
-        public AbstractSmartAppliance(String room, String model) { this.room = room; this.model = model; }
-        public abstract double getCurrentWatts();
-    }
-    interface Dimmable { void setBrightness(int percent); }
-    interface HeatingCapable { void setTargetTemperature(double celsius); }
-    static class SmartLedChandelier extends AbstractSmartAppliance implements Dimmable {
-        private final double maxWatts;
-        private int brightness = 80;
-        public SmartLedChandelier(String room, String model, double maxWatts) { super(room, model); this.maxWatts = maxWatts; }
-        @Override public void setBrightness(int percent) { this.brightness = percent; }
-        @Override public double getCurrentWatts() { return poweredOn ? maxWatts * (brightness / 100.0) : 0; }
-    }
-    static class SmartUnderfloorHeating extends AbstractSmartAppliance implements HeatingCapable {
-        private final double watts;
-        private double targetTemp = 24.0;
-        public SmartUnderfloorHeating(String room, String model, double watts) { super(room, model); this.watts = watts; }
-        @Override public void setTargetTemperature(double celsius) { this.targetTemp = celsius; }
-        @Override public double getCurrentWatts() { return poweredOn ? watts : 0; }
+    static class FreightJet implements CanFly {
+        private final double kmh;
+        FreightJet(double kmh) { this.kmh = kmh; }
+        @Override public double airSpeed() { return kmh; }
     }
 
-    static abstract class AbstractFinancialInstrument {
-        private final String ticker;
-        protected int quantity;
-        public AbstractFinancialInstrument(String ticker, int quantity) { this.ticker = ticker; this.quantity = quantity; }
-        public abstract double getMarketValueUah();
+    interface PowerToggle { void on(); void off(); boolean active(); }
+    static abstract class BaseDevice implements PowerToggle {
+        private final String zone, code;
+        protected boolean enabled = true;
+        protected BaseDevice(String zone, String code) { this.zone = zone; this.code = code; }
+        @Override public void on() { enabled = true; }
+        @Override public void off() { enabled = false; }
+        @Override public boolean active() { return enabled; }
+        public abstract double wattsNow();
     }
-    interface Tradable { boolean buy(int qty); boolean sell(int qty); }
-    interface DividendPaying { double calculateAnnualDividend(); }
-    static class TechGrowthStock extends AbstractFinancialInstrument implements Tradable {
-        private final double price;
-        public TechGrowthStock(String ticker, int qty, double price) { super(ticker, qty); this.price = price; }
-        @Override public double getMarketValueUah() { return quantity * price; }
-        @Override public boolean buy(int qty) { quantity += qty; return true; }
-        @Override public boolean sell(int qty) { if (qty > quantity) return false; quantity -= qty; return true; }
+    interface BrightnessControl { void level(int pct); }
+    interface HeatControl { void temp(double c); }
+    static class CeilingLight extends BaseDevice implements BrightnessControl {
+        private final double maxW;
+        private int pct = 80;
+        CeilingLight(String zone, String code, double maxW) { super(zone, code); this.maxW = maxW; }
+        @Override public void level(int pct) { this.pct = pct; }
+        @Override public double wattsNow() { return enabled ? maxW * pct / 100.0 : 0.0; }
     }
-    static class BlueChipStock extends AbstractFinancialInstrument implements Tradable, DividendPaying {
-        private final double price, divPerShare;
-        public BlueChipStock(String ticker, int qty, double price, double divPerShare) {
-            super(ticker, qty); this.price = price; this.divPerShare = divPerShare;
+    static class FloorWarmth extends BaseDevice implements HeatControl {
+        private final double w;
+        private double target = 22.0;
+        FloorWarmth(String zone, String code, double w) { super(zone, code); this.w = w; }
+        @Override public void temp(double c) { this.target = c; }
+        @Override public double wattsNow() { return enabled ? w : 0.0; }
+    }
+
+    static abstract class AssetBase {
+        private final String symbol;
+        protected int units;
+        protected AssetBase(String symbol, int units) { this.symbol = symbol; this.units = units; }
+        public abstract double currentWorth();
+    }
+    interface MarketTrade { boolean buyMore(int n); boolean sellPart(int n); }
+    interface PayoutHolder { double yearlyPayout(); }
+    static class GrowthEquity extends AssetBase implements MarketTrade {
+        private final double unitPrice;
+        GrowthEquity(String symbol, int units, double unitPrice) { super(symbol, units); this.unitPrice = unitPrice; }
+        @Override public double currentWorth() { return units * unitPrice; }
+        @Override public boolean buyMore(int n) { units += n; return true; }
+        @Override public boolean sellPart(int n) { if (n > units) return false; units -= n; return true; }
+    }
+    static class YieldEquity extends AssetBase implements MarketTrade, PayoutHolder {
+        private final double unitPrice, divRate;
+        YieldEquity(String symbol, int units, double unitPrice, double divRate) {
+            super(symbol, units); this.unitPrice = unitPrice; this.divRate = divRate;
         }
-        @Override public double getMarketValueUah() { return quantity * price; }
-        @Override public boolean buy(int qty) { quantity += qty; return true; }
-        @Override public boolean sell(int qty) { if (qty > quantity) return false; quantity -= qty; return true; }
-        @Override public double calculateAnnualDividend() { return quantity * divPerShare; }
+        @Override public double currentWorth() { return units * unitPrice; }
+        @Override public boolean buyMore(int n) { units += n; return true; }
+        @Override public boolean sellPart(int n) { if (n > units) return false; units -= n; return true; }
+        @Override public double yearlyPayout() { return units * divRate; }
     }
-    static class FixedTermDeposit extends AbstractFinancialInstrument implements DividendPaying {
-        private final double principal, rate;
-        public FixedTermDeposit(String ticker, double principal, double rate) { super(ticker, 1); this.principal = principal; this.rate = rate; }
-        @Override public double getMarketValueUah() { return principal; }
-        @Override public double calculateAnnualDividend() { return principal * rate; }
+    static class DepositAccount extends AssetBase implements PayoutHolder {
+        private final double sum, apr;
+        DepositAccount(String symbol, double sum, double apr) { super(symbol, 1); this.sum = sum; this.apr = apr; }
+        @Override public double currentWorth() { return sum; }
+        @Override public double yearlyPayout() { return sum * apr; }
     }
 
-    static class Vec2D {
+    static class PointVec {
         final double x, y;
-        public Vec2D(double x, double y) { this.x = x; this.y = y; }
+        PointVec(double x, double y) { this.x = x; this.y = y; }
     }
-    static abstract class AbstractVectorOperator {
-        private final String name;
-        public AbstractVectorOperator(String name) { this.name = name; }
-        public abstract Vec2D transform(Vec2D v);
+    static abstract class VecTransformBase {
+        private final String opName;
+        protected VecTransformBase(String opName) { this.opName = opName; }
+        public abstract PointVec applyTo(PointVec v);
     }
-    interface InvertibleOperator { Vec2D inverseTransform(Vec2D v); }
-    static class Rotation2DOperator extends AbstractVectorOperator implements InvertibleOperator {
-        private final double alpha;
-        public Rotation2DOperator(double alpha) { super("Rotation2D"); this.alpha = alpha; }
-        @Override public Vec2D transform(Vec2D v) {
-            return new Vec2D(v.x * Math.cos(alpha) - v.y * Math.sin(alpha), v.x * Math.sin(alpha) + v.y * Math.cos(alpha));
+    interface ReversibleOp { PointVec undoOn(PointVec v); }
+    static class TurnOperator extends VecTransformBase implements ReversibleOp {
+        private final double angle;
+        TurnOperator(double angle) { super("Turn"); this.angle = angle; }
+        @Override public PointVec applyTo(PointVec v) {
+            return new PointVec(v.x * Math.cos(angle) - v.y * Math.sin(angle),
+                    v.x * Math.sin(angle) + v.y * Math.cos(angle));
         }
-        @Override public Vec2D inverseTransform(Vec2D v) {
-            double a = -alpha;
-            return new Vec2D(v.x * Math.cos(a) - v.y * Math.sin(a), v.x * Math.sin(a) + v.y * Math.cos(a));
+        @Override public PointVec undoOn(PointVec v) {
+            double back = -angle;
+            return new PointVec(v.x * Math.cos(back) - v.y * Math.sin(back),
+                    v.x * Math.sin(back) + v.y * Math.cos(back));
         }
     }
-    static class ProjectionXOperator extends AbstractVectorOperator {
-        public ProjectionXOperator() { super("ProjectionX"); }
-        @Override public Vec2D transform(Vec2D v) { return new Vec2D(v.x, 0.0); }
+    static class ProjectOxOperator extends VecTransformBase {
+        ProjectOxOperator() { super("ProjectOx"); }
+        @Override public PointVec applyTo(PointVec v) { return new PointVec(v.x, 0.0); }
     }
 
-    static abstract class AbstractVehicle {
-        private final String plateNumber;
-        protected double mileageKm;
-        public AbstractVehicle(String plateNumber) { this.plateNumber = plateNumber; }
+    static abstract class FleetVehicle {
+        private final String plate;
+        protected double kmDriven;
+        protected FleetVehicle(String plate) { this.plate = plate; }
     }
-    interface CargoCarrier { double getMaxPayloadTons(); }
-    interface PassengerCarrier { int getSeatCount(); }
-    interface ElectricPowered { double getBatteryCapacityKwh(); }
-    static class ElectricCityBus extends AbstractVehicle implements PassengerCarrier, ElectricPowered {
-        private final int seats; private final double kwh;
-        public ElectricCityBus(String plate, int seats, double kwh) { super(plate); this.seats = seats; this.kwh = kwh; }
-        @Override public int getSeatCount() { return seats; }
-        @Override public double getBatteryCapacityKwh() { return kwh; }
+    interface PayloadCapable { double maxTons(); }
+    interface SeatsCapable { int seats(); }
+    interface BatteryCapable { double batteryKwh(); }
+    static class CityElectroBus extends FleetVehicle implements SeatsCapable, BatteryCapable {
+        private final int s; private final double kwh;
+        CityElectroBus(String plate, int s, double kwh) { super(plate); this.s = s; this.kwh = kwh; }
+        @Override public int seats() { return s; }
+        @Override public double batteryKwh() { return kwh; }
     }
-    static class DieselDumpTruck extends AbstractVehicle implements CargoCarrier {
+    static class QuarryTruck extends FleetVehicle implements PayloadCapable {
         private final double tons;
-        public DieselDumpTruck(String plate, double tons) { super(plate); this.tons = tons; }
-        @Override public double getMaxPayloadTons() { return tons; }
+        QuarryTruck(String plate, double tons) { super(plate); this.tons = tons; }
+        @Override public double maxTons() { return tons; }
     }
-    static class CargoPassengerVan extends AbstractVehicle implements CargoCarrier, PassengerCarrier {
-        private final double tons; private final int seats;
-        public CargoPassengerVan(String plate, double tons, int seats) { super(plate); this.tons = tons; this.seats = seats; }
-        @Override public double getMaxPayloadTons() { return tons; }
-        @Override public int getSeatCount() { return seats; }
-    }
-
-    static abstract class AbstractMilitaryUnit {
-        private final String unitName;
-        protected int hp;
-        public AbstractMilitaryUnit(String unitName, int hp) { this.unitName = unitName; this.hp = hp; }
-        public abstract int getMoveSpeed();
-    }
-    interface RangedAttacker { int getAttackRange(); int fireShot(); }
-    interface FieldHealer { int healAlly(); }
-    static class HeavySniper extends AbstractMilitaryUnit implements RangedAttacker {
-        public HeavySniper(String name, int hp) { super(name, hp); }
-        @Override public int getMoveSpeed() { return 4; }
-        @Override public int getAttackRange() { return 12; }
-        @Override public int fireShot() { return 95; }
-    }
-    static class CombatMedic extends AbstractMilitaryUnit implements FieldHealer {
-        public CombatMedic(String name, int hp) { super(name, hp); }
-        @Override public int getMoveSpeed() { return 6; }
-        @Override public int healAlly() { return 50; }
-    }
-    static class PaladinCaptain extends AbstractMilitaryUnit implements RangedAttacker, FieldHealer {
-        public PaladinCaptain(String name, int hp) { super(name, hp); }
-        @Override public int getMoveSpeed() { return 5; }
-        @Override public int getAttackRange() { return 3; }
-        @Override public int fireShot() { return 45; }
-        @Override public int healAlly() { return 40; }
+    static class UtilityVan extends FleetVehicle implements PayloadCapable, SeatsCapable {
+        private final double tons; private final int s;
+        UtilityVan(String plate, double tons, int s) { super(plate); this.tons = tons; this.s = s; }
+        @Override public double maxTons() { return tons; }
+        @Override public int seats() { return s; }
     }
 
-    static abstract class AbstractLabDevice {
-        private final String inventoryCode;
-        public AbstractLabDevice(String code) { this.inventoryCode = code; }
-        public abstract void performMeasurement();
+    static abstract class TroopBase {
+        private final String tag;
+        protected int health;
+        protected TroopBase(String tag, int health) { this.tag = tag; this.health = health; }
+        public abstract int speed();
     }
-    interface Calibratable { void calibrate(double referenceValue); }
-    interface SelfDiagnostic { boolean runSelfCheck(); }
-    static class ElectronicScale extends AbstractLabDevice implements Calibratable, SelfDiagnostic {
-        public ElectronicScale(String code) { super(code); }
-        @Override public void performMeasurement() {}
-        @Override public void calibrate(double ref) {}
-        @Override public boolean runSelfCheck() { return true; }
+    interface Shooter { int range(); int shotPower(); }
+    interface HealerRole { int healPower(); }
+    static class MarksmanUnit extends TroopBase implements Shooter {
+        MarksmanUnit(String tag, int health) { super(tag, health); }
+        @Override public int speed() { return 4; }
+        @Override public int range() { return 10; }
+        @Override public int shotPower() { return 80; }
     }
-    static class GlassThermometer extends AbstractLabDevice {
-        public GlassThermometer(String code) { super(code); }
-        @Override public void performMeasurement() {}
+    static class MedicUnit extends TroopBase implements HealerRole {
+        MedicUnit(String tag, int health) { super(tag, health); }
+        @Override public int speed() { return 6; }
+        @Override public int healPower() { return 45; }
+    }
+    static class KnightUnit extends TroopBase implements Shooter, HealerRole {
+        KnightUnit(String tag, int health) { super(tag, health); }
+        @Override public int speed() { return 5; }
+        @Override public int range() { return 3; }
+        @Override public int shotPower() { return 40; }
+        @Override public int healPower() { return 35; }
     }
 
-    interface TextProcessor { String process(String text); }
-    interface ReversibleProcessor extends TextProcessor { String reverseProcess(String text); }
-    static class WhitespaceTrimmerProcessor implements TextProcessor {
-        @Override public String process(String text) { return text.trim().replaceAll("\\s+", " "); }
+    static abstract class LabInstrument {
+        private final String invId;
+        protected LabInstrument(String invId) { this.invId = invId; }
+        public abstract void measure();
     }
-    static class CaesarCipherProcessor implements ReversibleProcessor {
-        private final int shift;
-        public CaesarCipherProcessor(int shift) { this.shift = shift; }
-        @Override public String process(String text) { return shiftText(text, shift); }
-        @Override public String reverseProcess(String text) { return shiftText(text, -shift); }
-        private String shiftText(String s, int k) {
-            StringBuilder sb = new StringBuilder();
-            for (char c : s.toCharArray()) sb.append((char) (c + k));
-            return sb.toString();
+    interface CalibrateRole { void setRef(double val); }
+    interface SelfTestRole { boolean checkOk(); }
+    static class BalanceScale extends LabInstrument implements CalibrateRole, SelfTestRole {
+        BalanceScale(String invId) { super(invId); }
+        @Override public void measure() {}
+        @Override public void setRef(double val) {}
+        @Override public boolean checkOk() { return true; }
+    }
+    static class MercuryGauge extends LabInstrument {
+        MercuryGauge(String invId) { super(invId); }
+        @Override public void measure() {}
+    }
+
+    interface StringStep { String transform(String s); }
+    interface UndoStep extends StringStep { String undoTransform(String s); }
+    static class SpaceCleaner implements StringStep {
+        @Override public String transform(String s) { return s.trim().replaceAll("\\s+", " "); }
+    }
+    static class ShiftEncoder implements UndoStep {
+        private final int k;
+        ShiftEncoder(int k) { this.k = k; }
+        @Override public String transform(String s) { return shift(s, k); }
+        @Override public String undoTransform(String s) { return shift(s, -k); }
+        private String shift(String s, int delta) {
+            StringBuilder b = new StringBuilder();
+            for (char ch : s.toCharArray()) b.append((char) (ch + delta));
+            return b.toString();
         }
     }
+
+    // ==================== БЛОК 4 (Завдання 25-32) ====================
 
     private static void runBlock4() {
-        System.out.println("\n--- БЛОК 4: Оператор instanceof та Pattern Matching (Завдання 25-32) ---");
-
-        Shape2D[] shapes = { new CircleShape(5.0), new RectangleShape(4.0, 4.0), null };
-        for (Shape2D s : shapes) {
-            if (s instanceof CircleShape c) {
-                System.out.printf("[Завдання 25] Коло: діаметр = %.1f%n", c.getDiameter());
-            } else if (s instanceof RectangleShape r) {
-                System.out.printf("[Завдання 25] Прямокутник: діагональ = %.2f, квадрат = %b%n", r.getDiagonal(), r.isSquare());
+        // Завдання 25
+        Figure2D[] sampleFigs = {new RoundFigure(5.0), new BoxFigure(4.0, 4.0), null};
+        for (Figure2D f : sampleFigs) {
+            if (f instanceof RoundFigure rf) {
+                System.out.printf("Завдання 25: діаметр кола = %.1f%n", rf.diameter());
+            } else if (f instanceof BoxFigure bf) {
+                System.out.printf("Завдання 25: діагональ = %.2f, квадрат = %b%n", bf.diagonal(), bf.squareCheck());
             }
         }
-        Shape2D nullShape = null;
-        System.out.println("[Завдання 25] null instanceof Shape2D = " + (nullShape instanceof Shape2D));
+        Figure2D emptyRef = null;
+        System.out.println("Завдання 25: null instanceof Figure2D = " + (emptyRef instanceof Figure2D));
 
-        Object[] warehouse = { new Laptop(), new DesktopMonitor(), new ElectricScooter(), new SmartWatch() };
-        int chargedCount = chargeAllPossible(warehouse);
-        System.out.println("[Завдання 26] Заряджено акумуляторних пристроїв: " + chargedCount);
+        // Завдання 26
+        Object[] storage = {new NotebookGear(), new MonitorGear(), new ScooterGear(), new WatchGear()};
+        System.out.println("Завдання 26: заряджено = " + refillBatteries(storage));
 
-        AbstractWorker[] staff = {
-            new FullTimeDeveloper("Олег", 80000.0, 15000.0, 50000.0),
-            new FopContractor("Марія", 90000.0),
-            new InternStudent("Тарас", 15000.0, 2000.0)
+        // Завдання 27
+        StaffMember[] team = {
+            new StaffDev("С1", 70000.0, 10000.0, 40000.0),
+            new StaffContractor("С2", 85000.0),
+            new StaffIntern("С3", 12000.0, 1500.0)
         };
-        auditWorkers(staff);
+        runAudit(team);
 
-        ShipModule[] modules = { new ShieldGenerator("Aegis-1"), new WarpDrive("Core-X"), new LifeSupportModule("O2-Bay") };
-        runShipInspection(modules);
+        // Завдання 28
+        HullPart[] parts = {new ShieldPart("P1"), new DrivePart("P2"), new AirPart("P3")};
+        inspectHull(parts);
 
-        MediaItem[] media = {
-            new VideoFile("Interstellar.mkv", 45000.0, 2160, 10140),
-            new AudioFile("Symphony.flac", 420.0, 1411),
-            new EBookFile("CleanCode.epub", 12.0, 464)
+        // Завдання 29
+        StoredMedia[] files = {
+            new ClipMedia("movie.mp4", 30000.0, 2160, 7200),
+            new TrackMedia("song.flac", 350.0, 1411),
+            new TextBookMedia("book.pdf", 8.0, 300)
         };
-        double premiumMediaSize = 0;
-        for (MediaItem m : media) {
-            if (m instanceof VideoFile v && v.is4K()) premiumMediaSize += v.sizeMb;
-            else if (m instanceof AudioFile a && a.isLossless()) premiumMediaSize += a.sizeMb;
+        double mediaMb = 0.0;
+        for (StoredMedia sm : files) {
+            if (sm instanceof ClipMedia cm && cm.ultraHd()) mediaMb += cm.mb;
+            else if (sm instanceof TrackMedia tm && tm.hiRes()) mediaMb += tm.mb;
         }
-        System.out.printf("[Завдання 29] Обсяг 4K + Lossless медіа: %.1f МБ%n", premiumMediaSize);
+        System.out.printf("Завдання 29: обсяг = %.1f МБ%n", mediaMb);
 
-        AbstractCustomer[] customers = { new VipCustomer("Анна"), new StudentCustomer("Ігор"), new RegularCustomer("Петро") };
-        double basePrice = 1000.0;
-        System.out.print("[Завдання 30] Поліморфні ціни: ");
-        for (AbstractCustomer c : customers) {
-            double finalPrice = basePrice * (1.0 - c.getDiscountPercent() / 100.0);
-            System.out.printf("%s=%.0f ", c.name, finalPrice);
+        // Завдання 30
+        BuyerBase[] buyers = {new VipBuyer("A"), new StudBuyer("B"), new BaseBuyer("C")};
+        double rawPrice = 1000.0;
+        System.out.print("Завдання 30: ");
+        for (BuyerBase b : buyers) {
+            double paid = rawPrice * (1.0 - b.discountPct() / 100.0);
+            System.out.print(b.title + "=" + paid + " ");
         }
         System.out.println();
 
-        Matrix2x2[] matrices = {
-            new RotationMatrix2x2(Math.PI / 3.0),
-            new SingularMatrix2x2()
-        };
-        int invertibleCount = 0;
-        for (Matrix2x2 m : matrices) {
-            if (m instanceof InvertibleMatrix inv) {
-                Matrix2x2 invM = inv.inverse();
-                if (invM != null) invertibleCount++;
+        // Завдання 31
+        SquareMat2[] mats = {new RotMat2(Math.PI / 4.0), new ZeroDetMat2()};
+        int invFound = 0;
+        for (SquareMat2 m : mats) {
+            if (m instanceof InvertibleMat2 im && im.invert() != null) invFound++;
+        }
+        System.out.println("Завдання 31: оборотних = " + invFound);
+
+        // Завдання 32
+        CustomBox[] boxes = {new TechBox("B1"), new ChemBox("B2", 2), new ColdBox("B3", -15.0)};
+        int customsSpecial = 0;
+        for (CustomBox cb : boxes) {
+            if (cb instanceof HazardTag || cb instanceof ColdTag) customsSpecial++;
+        }
+        System.out.println("Завдання 32: спецконтейнерів = " + customsSpecial);
+    }
+
+    interface BatteryChargeable { void fullCharge(); }
+    static class NotebookGear implements BatteryChargeable { @Override public void fullCharge() {} }
+    static class ScooterGear implements BatteryChargeable { @Override public void fullCharge() {} }
+    static class WatchGear implements BatteryChargeable { @Override public void fullCharge() {} }
+    static class MonitorGear {}
+    static int refillBatteries(Object[] items) {
+        int done = 0;
+        for (Object o : items) {
+            if (o instanceof BatteryChargeable bc) {
+                bc.fullCharge();
+                done++;
             }
         }
-        System.out.println("[Завдання 31] Знайдено оборотних матриць через instanceof: " + invertibleCount);
-
-        CargoContainer[] containers = {
-            new ElectronicsContainer("CNT-01"),
-            new ChemicalContainer("CNT-02", 3),
-            new FrozenFoodContainer("CNT-03", -18.0)
-        };
-        int specialHandled = 0;
-        for (CargoContainer c : containers) {
-            if (c instanceof HazardousCargo) specialHandled++;
-            if (c instanceof RefrigeratedCargo) specialHandled++;
-        }
-        System.out.println("[Завдання 32] Спецобробка митних контейнерів: " + specialHandled);
+        return done;
     }
 
-    interface Rechargeable { void chargeToFull(); }
-    static class Laptop implements Rechargeable { @Override public void chargeToFull() {} }
-    static class ElectricScooter implements Rechargeable { @Override public void chargeToFull() {} }
-    static class SmartWatch implements Rechargeable { @Override public void chargeToFull() {} }
-    static class DesktopMonitor {}
-    public static int chargeAllPossible(Object[] items) {
-        int count = 0;
-        for (Object item : items) {
-            if (item instanceof Rechargeable r) {
-                r.chargeToFull();
-                count++;
-            }
-        }
-        return count;
+    static abstract class StaffMember {
+        final String fullName;
+        final double basePay;
+        protected StaffMember(String fullName, double basePay) { this.fullName = fullName; this.basePay = basePay; }
     }
-
-    static abstract class AbstractWorker {
-        final String name; final double baseSalary;
-        public AbstractWorker(String name, double baseSalary) { this.name = name; this.baseSalary = baseSalary; }
+    interface BonusRole { double quarterBonus(); }
+    interface InsuredRole { double coverSum(); }
+    static class StaffDev extends StaffMember implements BonusRole, InsuredRole {
+        private final double bonus, cover;
+        StaffDev(String n, double s, double bonus, double cover) { super(n, s); this.bonus = bonus; this.cover = cover; }
+        @Override public double quarterBonus() { return bonus; }
+        @Override public double coverSum() { return cover; }
     }
-    interface BonusEligible { double calculateQuarterBonus(); }
-    interface MedicalInsured { double getInsuranceCoverage(); }
-    static class FullTimeDeveloper extends AbstractWorker implements BonusEligible, MedicalInsured {
-        private final double bonus, coverage;
-        public FullTimeDeveloper(String n, double s, double b, double c) { super(n, s); this.bonus = b; this.coverage = c; }
-        @Override public double calculateQuarterBonus() { return bonus; }
-        @Override public double getInsuranceCoverage() { return coverage; }
+    static class StaffContractor extends StaffMember {
+        StaffContractor(String n, double s) { super(n, s); }
     }
-    static class FopContractor extends AbstractWorker {
-        public FopContractor(String n, double s) { super(n, s); }
-    }
-    static class InternStudent extends AbstractWorker implements BonusEligible {
+    static class StaffIntern extends StaffMember implements BonusRole {
         private final double bonus;
-        public InternStudent(String n, double s, double b) { super(n, s); this.bonus = b; }
-        @Override public double calculateQuarterBonus() { return bonus; }
+        StaffIntern(String n, double s, double bonus) { super(n, s); this.bonus = bonus; }
+        @Override public double quarterBonus() { return bonus; }
     }
-    public static void auditWorkers(AbstractWorker[] staff) {
-        double salaryFund = 0, bonusFund = 0;
-        int insuredCount = 0;
-        for (AbstractWorker w : staff) {
-            salaryFund += w.baseSalary;
-            if (w instanceof BonusEligible b) bonusFund += b.calculateQuarterBonus();
-            if (w instanceof MedicalInsured) insuredCount++;
+    static void runAudit(StaffMember[] people) {
+        double payTotal = 0.0, bonusTotal = 0.0;
+        int insuredQty = 0;
+        for (StaffMember p : people) {
+            payTotal += p.basePay;
+            if (p instanceof BonusRole br) bonusTotal += br.quarterBonus();
+            if (p instanceof InsuredRole) insuredQty++;
         }
-        System.out.printf("[Завдання 27] ФОП: %.0f грн | Премії: %.0f грн | Застраховано: %d осіб%n",
-                salaryFund, bonusFund, insuredCount);
+        System.out.printf("Завдання 27: фонд=%.0f, премії=%.0f, застраховані=%d%n", payTotal, bonusTotal, insuredQty);
     }
 
-    static abstract class ShipModule {
-        final String name; boolean damaged;
-        public ShipModule(String name) { this.name = name; }
+    static abstract class HullPart {
+        final String partName;
+        boolean broken;
+        protected HullPart(String partName) { this.partName = partName; }
     }
-    static class ShieldGenerator extends ShipModule {
-        public ShieldGenerator(String name) { super(name); }
-        public void rechargeShields(int mj) {}
+    static class ShieldPart extends HullPart {
+        ShieldPart(String name) { super(name); }
+        void boostShield(int mj) {}
     }
-    static class WarpDrive extends ShipModule {
-        public WarpDrive(String name) { super(name); }
-        public boolean checkAntimatterContainment() { return true; }
+    static class DrivePart extends HullPart {
+        DrivePart(String name) { super(name); }
+        boolean coreSafe() { return true; }
     }
-    static class LifeSupportModule extends ShipModule {
-        public LifeSupportModule(String name) { super(name); }
-        public double getOxygenPercent() { return 20.9; }
+    static class AirPart extends HullPart {
+        AirPart(String name) { super(name); }
+        double oxygenLevel() { return 21.0; }
     }
-    public static void runShipInspection(ShipModule[] modules) {
-        for (ShipModule m : modules) {
-            if (m instanceof ShieldGenerator sg) sg.rechargeShields(500);
-            else if (m instanceof WarpDrive wd) wd.checkAntimatterContainment();
-            else if (m instanceof LifeSupportModule ls) ls.getOxygenPercent();
+    static void inspectHull(HullPart[] parts) {
+        for (HullPart hp : parts) {
+            if (hp instanceof ShieldPart sp) sp.boostShield(300);
+            else if (hp instanceof DrivePart dp) dp.coreSafe();
+            else if (hp instanceof AirPart ap) ap.oxygenLevel();
         }
-        System.out.println("[Завдання 28] Інспекцію " + modules.length + " модулів корабля завершено.");
+        System.out.println("Завдання 28: оглянуто модулів = " + parts.length);
     }
 
-    static abstract class MediaItem {
-        final String title; final double sizeMb;
-        public MediaItem(String title, double sizeMb) { this.title = title; this.sizeMb = sizeMb; }
+    static abstract class StoredMedia {
+        final String fileName;
+        final double mb;
+        protected StoredMedia(String fileName, double mb) { this.fileName = fileName; this.mb = mb; }
     }
-    static class VideoFile extends MediaItem {
-        final int resolutionHeight, durationSec;
-        public VideoFile(String t, double s, int h, int d) { super(t, s); this.resolutionHeight = h; this.durationSec = d; }
-        public boolean is4K() { return resolutionHeight >= 2160; }
+    static class ClipMedia extends StoredMedia {
+        final int heightPx, sec;
+        ClipMedia(String n, double mb, int heightPx, int sec) { super(n, mb); this.heightPx = heightPx; this.sec = sec; }
+        boolean ultraHd() { return heightPx >= 2160; }
     }
-    static class AudioFile extends MediaItem {
-        final int bitrateKbps;
-        public AudioFile(String t, double s, int b) { super(t, s); this.bitrateKbps = b; }
-        public boolean isLossless() { return bitrateKbps >= 1000; }
+    static class TrackMedia extends StoredMedia {
+        final int kbps;
+        TrackMedia(String n, double mb, int kbps) { super(n, mb); this.kbps = kbps; }
+        boolean hiRes() { return kbps >= 1000; }
     }
-    static class EBookFile extends MediaItem {
-        final int pageCount;
-        public EBookFile(String t, double s, int p) { super(t, s); this.pageCount = p; }
-    }
-
-    static abstract class AbstractCustomer {
-        final String name;
-        public AbstractCustomer(String name) { this.name = name; }
-        public abstract double getDiscountPercent();
-    }
-    static class VipCustomer extends AbstractCustomer {
-        public VipCustomer(String name) { super(name); }
-        @Override public double getDiscountPercent() { return 20.0; }
-    }
-    static class StudentCustomer extends AbstractCustomer {
-        public StudentCustomer(String name) { super(name); }
-        @Override public double getDiscountPercent() { return 10.0; }
-    }
-    static class RegularCustomer extends AbstractCustomer {
-        public RegularCustomer(String name) { super(name); }
-        @Override public double getDiscountPercent() { return 0.0; }
+    static class TextBookMedia extends StoredMedia {
+        final int pages;
+        TextBookMedia(String n, double mb, int pages) { super(n, mb); this.pages = pages; }
     }
 
-    static class Matrix2x2 {
-        final double a11, a12, a21, a22;
-        public Matrix2x2(double a11, double a12, double a21, double a22) {
-            this.a11 = a11; this.a12 = a12; this.a21 = a21; this.a22 = a22;
+    static abstract class BuyerBase {
+        final String title;
+        protected BuyerBase(String title) { this.title = title; }
+        public abstract double discountPct();
+    }
+    static class VipBuyer extends BuyerBase {
+        VipBuyer(String title) { super(title); }
+        @Override public double discountPct() { return 20.0; }
+    }
+    static class StudBuyer extends BuyerBase {
+        StudBuyer(String title) { super(title); }
+        @Override public double discountPct() { return 10.0; }
+    }
+    static class BaseBuyer extends BuyerBase {
+        BaseBuyer(String title) { super(title); }
+        @Override public double discountPct() { return 0.0; }
+    }
+
+    static class SquareMat2 {
+        final double m11, m12, m21, m22;
+        SquareMat2(double m11, double m12, double m21, double m22) {
+            this.m11 = m11; this.m12 = m12; this.m21 = m21; this.m22 = m22;
         }
-        public double determinant() { return a11 * a22 - a12 * a21; }
+        double det() { return m11 * m22 - m12 * m21; }
     }
-    interface InvertibleMatrix { Matrix2x2 inverse(); }
-    interface OrthogonalMatrix { boolean checkOrthogonality(); }
-    static class RotationMatrix2x2 extends Matrix2x2 implements InvertibleMatrix, OrthogonalMatrix {
-        public RotationMatrix2x2(double theta) {
-            super(Math.cos(theta), -Math.sin(theta), Math.sin(theta), Math.cos(theta));
-        }
-        @Override public Matrix2x2 inverse() { return new Matrix2x2(a11, a21, a12, a22); }
-        @Override public boolean checkOrthogonality() { return Math.abs(determinant() - 1.0) < 1e-6; }
+    interface InvertibleMat2 { SquareMat2 invert(); }
+    interface OrthogonalMat2 { boolean isOrtho(); }
+    static class RotMat2 extends SquareMat2 implements InvertibleMat2, OrthogonalMat2 {
+        RotMat2(double ang) { super(Math.cos(ang), -Math.sin(ang), Math.sin(ang), Math.cos(ang)); }
+        @Override public SquareMat2 invert() { return new SquareMat2(m11, m21, m12, m22); }
+        @Override public boolean isOrtho() { return Math.abs(det() - 1.0) < 1e-6; }
     }
-    static class SingularMatrix2x2 extends Matrix2x2 {
-        public SingularMatrix2x2() { super(1.0, 2.0, 2.0, 4.0); }
+    static class ZeroDetMat2 extends SquareMat2 {
+        ZeroDetMat2() { super(1.0, 2.0, 2.0, 4.0); }
     }
 
-    static abstract class CargoContainer {
-        final String id;
-        public CargoContainer(String id) { this.id = id; }
+    static abstract class CustomBox {
+        final String code;
+        protected CustomBox(String code) { this.code = code; }
     }
-    interface HazardousCargo { int getHazardClass(); }
-    interface RefrigeratedCargo { double getRequiredTempC(); }
-    static class ElectronicsContainer extends CargoContainer { public ElectronicsContainer(String id) { super(id); } }
-    static class ChemicalContainer extends CargoContainer implements HazardousCargo {
-        private final int hazard;
-        public ChemicalContainer(String id, int hazard) { super(id); this.hazard = hazard; }
-        @Override public int getHazardClass() { return hazard; }
+    interface HazardTag { int hazardLvl(); }
+    interface ColdTag { double targetC(); }
+    static class TechBox extends CustomBox { TechBox(String code) { super(code); } }
+    static class ChemBox extends CustomBox implements HazardTag {
+        private final int lvl;
+        ChemBox(String code, int lvl) { super(code); this.lvl = lvl; }
+        @Override public int hazardLvl() { return lvl; }
     }
-    static class FrozenFoodContainer extends CargoContainer implements RefrigeratedCargo {
-        private final double temp;
-        public FrozenFoodContainer(String id, double temp) { super(id); this.temp = temp; }
-        @Override public double getRequiredTempC() { return temp; }
+    static class ColdBox extends CustomBox implements ColdTag {
+        private final double c;
+        ColdBox(String code, double c) { super(code); this.c = c; }
+        @Override public double targetC() { return c; }
     }
+
+    // ==================== БЛОК 5 (Завдання 33-40) ====================
 
     private static void runBlock5() {
-        System.out.println("\n--- БЛОК 5: Модифікатор final та комплексна синергія (Завдання 33-39) ---");
+        // Завдання 33
+        double[] srcCoeffs = {1.0, 2.5, 4.0};
+        CalibrationSheet sheet = new CalibrationSheet("CAL-01", srcCoeffs);
+        srcCoeffs[0] = 555.0;
+        System.out.printf("Завдання 33: coeff[0] = %.1f%n", sheet.coeffAt(0));
 
-        double[] raw = {1.0, 2.5, 4.0};
-        FinalCalibrationTable table = new FinalCalibrationTable("SN-2026-X", raw);
-        raw[0] = 999.0;
-        System.out.printf("[Завдання 33] Захисне копіювання final масиву: table[0] = %.1f%n", table.getCoefficient(0));
+        // Завдання 34
+        AuthGuard jwtGuard = new TokenGuard();
+        AuthGuard keyGuard = new KeyGuard();
+        System.out.println("Завдання 34: " + jwtGuard.runProtected("Bearer_ok", "SYNC")
+                + " | " + keyGuard.runProtected("Key_ok", "CHECK"));
 
-        AbstractSecurityProtocol jwt = new JwtSecurityProtocol();
-        System.out.println("[Завдання 34] Template Method (final): " + jwt.runSecureCommand("Bearer_valid", "DROP_CACHE"));
+        // Завдання 35
+        SpaceVector a = new ImmutablePoint3(1.0, 2.0, 2.0);
+        SpaceVector b = new ImmutablePoint3(4.0, 6.0, 2.0);
+        System.out.printf("Завдання 35: norm=%.1f, dist=%.1f%n", a.norm(), a.dist(b));
 
-        MetricSpaceElement v1 = new ImmutableVector3D(1.0, 2.0, 2.0);
-        MetricSpaceElement v2 = new ImmutableVector3D(4.0, 6.0, 2.0);
-        System.out.printf("[Завдання 35] final ImmutableVector3D: norm=%.1f, dist=%.1f%n", v1.getNorm(), v1.distanceTo(v2));
+        // Завдання 36
+        DocPrinter[] docs = {new TaxSlip("SLIP-01", 1200.0), new StockSheet("Склад")};
+        System.out.println("Завдання 36: " + docs[0].printText());
 
-        PrintableDocument[] docs = {
-            new FiscalReceipt("FISCAL-9901", 1200.0),
-            new WarehouseReport("Звіт залишків №14")
-        };
-        System.out.println("[Завдання 36] Друк документів: " + docs[0].formatForPrinter());
-
-        PowerProducer[] grid = {
-            new NuclearStation("NPP-1", 1000.0),
-            new SolarFarmStation("SPP-1", 200.0),
-            new HydroDamStation("HPP-1", 350.0)
-        };
-        double totalMw = 0;
-        for (PowerProducer pp : grid) {
-            if (pp instanceof WeatherDependent wd) wd.updateWeatherCondition(0.8);
-            totalMw += pp.produceMw();
+        // Завдання 37
+        EnergyNode[] net = {new ReactorNode("R1", 1000.0), new SunNode("S1", 200.0), new DamNode("H1", 350.0)};
+        double totalMw = 0.0;
+        for (EnergyNode en : net) {
+            if (en instanceof WeatherFactor wf) wf.setWeather(0.8);
+            totalMw += en.outputMw();
         }
-        System.out.printf("[Завдання 37] Сумарна генерація SmartGrid: %.2f МВт%n", totalMw);
+        System.out.printf("Завдання 37: мережа = %.2f МВт%n", totalMw);
 
-        CubicFunction cubic = new CubicFunction();
-        double integral = cubic.integrateTrapezoid(0.0, 3.0, 1000);
-        double root = cubic.findRootBisection(2.0, 3.0, 1e-6);
-        System.out.printf("[Завдання 38] f(x)=x^3-2x-5: інтеграл[0;3]=%.4f | корінь=%.6f%n", integral, root);
+        // Завдання 38
+        PolyThree poly = new PolyThree();
+        double areaInt = poly.trapezoidArea(0.0, 3.0, 1000);
+        double rootVal = poly.bisectRoot(2.0, 3.0, 1e-6);
+        System.out.printf("Завдання 38: інтеграл=%.4f, корінь=%.6f%n", areaInt, rootVal);
 
-        AbstractCombatUnit[] fighters = {
-            new BerserkerAssasin("Варг", 200),
-            new TrollWarlord("Зул'джин", 320),
-            new RoyalPaladin("Артур", 300)
+        // Завдання 39
+        FighterBase[] fighters = {
+            new AssassinFighter("F1", 200),
+            new WarlordFighter("F2", 320),
+            new PaladinFighter("F3", 300)
         };
-        simulateBattleRound(fighters[0], fighters[2]);
-        simulateBattleRound(fighters[1], fighters[0]);
+        fightTurn(fighters[0], fighters[2]);
+        fightTurn(fighters[1], fighters[0]);
+
+        // Завдання 40
+        System.out.println("Завдання 40: код зібрано, можна робити git add / commit / push.");
     }
 
-    static class FinalCalibrationTable {
-        public static final double GRAVITY_G = 9.80665;
-        private final String sensorSerial;
-        private final double[] coefficients;
-        public FinalCalibrationTable(String sensorSerial, double[] coefficients) {
-            this.sensorSerial = sensorSerial;
-            this.coefficients = Arrays.copyOf(coefficients, coefficients.length);
+    static class CalibrationSheet {
+        public static final double FREE_FALL = 9.80665;
+        private final String serial;
+        private final double[] coeffs;
+        CalibrationSheet(String serial, double[] coeffs) {
+            this.serial = serial;
+            this.coeffs = Arrays.copyOf(coeffs, coeffs.length);
         }
-        public double getCoefficient(int idx) { return coefficients[idx]; }
+        double coeffAt(int i) { return coeffs[i]; }
     }
 
-    static abstract class AbstractSecurityProtocol {
-        protected abstract boolean authenticateUser(String token);
-        protected abstract String executePayload(String command);
-        public final String runSecureCommand(String token, String command) {
-            if (token == null || !authenticateUser(token)) return "403 FORBIDDEN";
-            return "[AUDITED] " + executePayload(command);
+    static abstract class AuthGuard {
+        protected abstract boolean checkAuth(String secret);
+        protected abstract String doWork(String cmd);
+        public final String runProtected(String secret, String cmd) {
+            if (secret == null || !checkAuth(secret)) return "403 FORBIDDEN";
+            return "[AUDITED] " + doWork(cmd);
         }
     }
-    static class JwtSecurityProtocol extends AbstractSecurityProtocol {
-        @Override protected boolean authenticateUser(String token) { return token.startsWith("Bearer_"); }
-        @Override protected String executePayload(String command) { return "JWT_OK:" + command; }
+    static class TokenGuard extends AuthGuard {
+        @Override protected boolean checkAuth(String secret) { return secret.startsWith("Bearer_"); }
+        @Override protected String doWork(String cmd) { return "TOKEN:" + cmd; }
+    }
+    static class KeyGuard extends AuthGuard {
+        @Override protected boolean checkAuth(String secret) { return secret.startsWith("Key_"); }
+        @Override protected String doWork(String cmd) { return "KEY:" + cmd; }
     }
 
-    interface MetricSpaceElement {
-        double distanceTo(MetricSpaceElement other);
-        double getNorm();
+    interface SpaceVector {
+        double dist(SpaceVector other);
+        double norm();
     }
-    public static final class ImmutableVector3D implements MetricSpaceElement {
+    public static final class ImmutablePoint3 implements SpaceVector {
         private final double x, y, z;
-        public ImmutableVector3D(double x, double y, double z) { this.x = x; this.y = y; this.z = z; }
-        @Override public double getNorm() { return Math.sqrt(x * x + y * y + z * z); }
-        @Override public double distanceTo(MetricSpaceElement other) {
-            if (other instanceof ImmutableVector3D v) {
-                return Math.sqrt(Math.pow(x - v.x, 2) + Math.pow(y - v.y, 2) + Math.pow(z - v.z, 2));
+        public ImmutablePoint3(double x, double y, double z) { this.x = x; this.y = y; this.z = z; }
+        @Override public double norm() { return Math.sqrt(x * x + y * y + z * z); }
+        @Override public double dist(SpaceVector other) {
+            if (other instanceof ImmutablePoint3 p) {
+                return Math.sqrt(Math.pow(x - p.x, 2) + Math.pow(y - p.y, 2) + Math.pow(z - p.z, 2));
             }
-            return Math.abs(this.getNorm() - other.getNorm());
+            return Math.abs(this.norm() - other.norm());
         }
     }
 
-    interface PrintableDocument { String formatForPrinter(); }
-    public static final class FiscalReceipt implements PrintableDocument {
-        private final String fiscalNumber;
-        private final double totalAmount;
-        private final double vatAmount;
-        public FiscalReceipt(String fiscalNumber, double totalAmount) {
-            this.fiscalNumber = fiscalNumber;
-            this.totalAmount = totalAmount;
-            this.vatAmount = totalAmount - (totalAmount / 1.20);
+    interface DocPrinter { String printText(); }
+    public static final class TaxSlip implements DocPrinter {
+        private final String num;
+        private final double total;
+        private final double vat;
+        public TaxSlip(String num, double total) {
+            this.num = num;
+            this.total = total;
+            this.vat = total - (total / 1.20);
         }
-        @Override public String formatForPrinter() {
-            return String.format("ЧЕК #%s | Сума: %.2f грн (у т.ч. ПДВ 20%%: %.2f грн)", fiscalNumber, totalAmount, vatAmount);
+        @Override public String printText() {
+            return String.format("Чек #%s: %.2f грн (ПДВ %.2f грн)", num, total, vat);
         }
     }
-    static class WarehouseReport implements PrintableDocument {
+    static class StockSheet implements DocPrinter {
+        private final String label;
+        StockSheet(String label) { this.label = label; }
+        @Override public String printText() { return "Звіт: " + label; }
+    }
+
+    interface EnergyNode { double outputMw(); }
+    interface WeatherFactor { void setWeather(double k); }
+    static abstract class StationBase implements EnergyNode {
+        private final String id;
+        protected StationBase(String id) { this.id = id; }
+        protected abstract double grossMw();
+        public final double netMw() { return grossMw() * 0.95; }
+        @Override public double outputMw() { return netMw(); }
+    }
+    static class ReactorNode extends StationBase {
+        private final double cap;
+        ReactorNode(String id, double cap) { super(id); this.cap = cap; }
+        @Override protected double grossMw() { return cap; }
+    }
+    static class SunNode extends StationBase implements WeatherFactor {
+        private final double peak;
+        private double k = 1.0;
+        SunNode(String id, double peak) { super(id); this.peak = peak; }
+        @Override public void setWeather(double k) { this.k = k; }
+        @Override protected double grossMw() { return peak * k; }
+    }
+    static class DamNode extends StationBase implements WeatherFactor {
+        private final double nom;
+        private double k = 1.0;
+        DamNode(String id, double nom) { super(id); this.nom = nom; }
+        @Override public void setWeather(double k) { this.k = k; }
+        @Override protected double grossMw() { return nom * k; }
+    }
+
+    interface IntegrableCurve {
+        double at(double x);
+        default double trapezoidArea(double a, double b, int steps) {
+            double h = (b - a) / steps;
+            double acc = 0.5 * (at(a) + at(b));
+            for (int i = 1; i < steps; i++) acc += at(a + i * h);
+            return acc * h;
+        }
+    }
+    interface RootSolver { double bisectRoot(double left, double right, double eps); }
+    static abstract class CurveBase implements IntegrableCurve {}
+    static class PolyThree extends CurveBase implements RootSolver {
+        @Override public double at(double x) { return x * x * x - 2.0 * x - 5.0; }
+        @Override public double bisectRoot(double left, double right, double eps) {
+            double lo = left, hi = right;
+            while ((hi - lo) / 2.0 > eps) {
+                double mid = (lo + hi) / 2.0;
+                if (at(lo) * at(mid) <= 0.0) hi = mid;
+                else lo = mid;
+            }
+            return (lo + hi) / 2.0;
+        }
+    }
+
+    static abstract class FighterBase {
         private final String title;
-        public WarehouseReport(String title) { this.title = title; }
-        @Override public String formatForPrinter() { return "ЗВІТ: " + title; }
-    }
-
-    interface PowerProducer { double produceMw(); }
-    interface WeatherDependent { void updateWeatherCondition(double factor); }
-    static abstract class AbstractPowerStation implements PowerProducer {
-        private final String stationId;
-        public AbstractPowerStation(String stationId) { this.stationId = stationId; }
-        protected abstract double getRawOutputMw();
-        public final double getNetOutputMw() { return getRawOutputMw() * 0.95; }
-        @Override public double produceMw() { return getNetOutputMw(); }
-    }
-    static class NuclearStation extends AbstractPowerStation {
-        private final double capacity;
-        public NuclearStation(String id, double capacity) { super(id); this.capacity = capacity; }
-        @Override protected double getRawOutputMw() { return capacity; }
-    }
-    static class SolarFarmStation extends AbstractPowerStation implements WeatherDependent {
-        private final double peakCapacity;
-        private double weatherFactor = 1.0;
-        public SolarFarmStation(String id, double peak) { super(id); this.peakCapacity = peak; }
-        @Override public void updateWeatherCondition(double factor) { this.weatherFactor = factor; }
-        @Override protected double getRawOutputMw() { return peakCapacity * weatherFactor; }
-    }
-    static class HydroDamStation extends AbstractPowerStation implements WeatherDependent {
-        private final double nominalCapacity;
-        private double waterFactor = 1.0;
-        public HydroDamStation(String id, double cap) { super(id); this.nominalCapacity = cap; }
-        @Override public void updateWeatherCondition(double factor) { this.waterFactor = factor; }
-        @Override protected double getRawOutputMw() { return nominalCapacity * waterFactor; }
-    }
-
-    interface Integrable1D {
-        double evaluate(double x);
-        default double integrateTrapezoid(double a, double b, int n) {
-            double h = (b - a) / n;
-            double sum = 0.5 * (evaluate(a) + evaluate(b));
-            for (int i = 1; i < n; i++) sum += evaluate(a + i * h);
-            return sum * h;
-        }
-    }
-    interface RootFindable { double findRootBisection(double left, double right, double eps); }
-    static abstract class AbstractAnalyticFunction implements Integrable1D {}
-    static class CubicFunction extends AbstractAnalyticFunction implements RootFindable {
-        @Override public double evaluate(double x) { return x * x * x - 2.0 * x - 5.0; }
-        @Override public double findRootBisection(double left, double right, double eps) {
-            double a = left, b = right;
-            while ((b - a) / 2.0 > eps) {
-                double mid = (a + b) / 2.0;
-                if (evaluate(a) * evaluate(mid) <= 0) b = mid;
-                else a = mid;
-            }
-            return (a + b) / 2.0;
-        }
-    }
-
-    static abstract class AbstractCombatUnit {
-        private final String name;
         protected int hp;
-        public AbstractCombatUnit(String name, int hp) { this.name = name; this.hp = hp; }
-        public String getName() { return name; }
-        public final boolean isAlive() { return hp > 0; }
-        public abstract int calculateDamage();
+        protected FighterBase(String title, int hp) { this.title = title; this.hp = hp; }
+        public String title() { return title; }
+        public final boolean alive() { return hp > 0; }
+        public abstract int hitDamage();
     }
-    interface CriticalStriker { double getCritMultiplier(); }
-    interface SelfRegenerating { int regenerateHp(); }
-    interface ShieldBearer { int absorbDamage(int incoming); }
-    static class BerserkerAssasin extends AbstractCombatUnit implements CriticalStriker {
-        public BerserkerAssasin(String name, int hp) { super(name, hp); }
-        @Override public int calculateDamage() { return 60; }
-        @Override public double getCritMultiplier() { return 2.0; }
+    interface CritRole { double critFactor(); }
+    interface RegenRole { int healTick(); }
+    interface BlockRole { int reduceHit(int dmg); }
+    static class AssassinFighter extends FighterBase implements CritRole {
+        AssassinFighter(String title, int hp) { super(title, hp); }
+        @Override public int hitDamage() { return 60; }
+        @Override public double critFactor() { return 2.0; }
     }
-    static class TrollWarlord extends AbstractCombatUnit implements CriticalStriker, SelfRegenerating {
-        public TrollWarlord(String name, int hp) { super(name, hp); }
-        @Override public int calculateDamage() { return 50; }
-        @Override public double getCritMultiplier() { return 1.5; }
-        @Override public int regenerateHp() { hp += 20; return 20; }
+    static class WarlordFighter extends FighterBase implements CritRole, RegenRole {
+        WarlordFighter(String title, int hp) { super(title, hp); }
+        @Override public int hitDamage() { return 50; }
+        @Override public double critFactor() { return 1.5; }
+        @Override public int healTick() { hp += 20; return 20; }
     }
-    static class RoyalPaladin extends AbstractCombatUnit implements ShieldBearer, SelfRegenerating {
-        public RoyalPaladin(String name, int hp) { super(name, hp); }
-        @Override public int calculateDamage() { return 45; }
-        @Override public int absorbDamage(int incoming) { return (int) (incoming * 0.7); }
-        @Override public int regenerateHp() { hp += 15; return 15; }
+    static class PaladinFighter extends FighterBase implements BlockRole, RegenRole {
+        PaladinFighter(String title, int hp) { super(title, hp); }
+        @Override public int hitDamage() { return 45; }
+        @Override public int reduceHit(int dmg) { return (int) (dmg * 0.7); }
+        @Override public int healTick() { hp += 15; return 15; }
     }
-    public static void simulateBattleRound(AbstractCombatUnit attacker, AbstractCombatUnit defender) {
-        if (attacker instanceof SelfRegenerating reg) reg.regenerateHp();
-        int dmg = attacker.calculateDamage();
-        if (attacker instanceof CriticalStriker crit) dmg = (int) (dmg * crit.getCritMultiplier());
-        if (defender instanceof ShieldBearer shield) dmg = shield.absorbDamage(dmg);
+    static void fightTurn(FighterBase attacker, FighterBase defender) {
+        if (attacker instanceof RegenRole rr) rr.healTick();
+        int dmg = attacker.hitDamage();
+        if (attacker instanceof CritRole cr) dmg = (int) (dmg * cr.critFactor());
+        if (defender instanceof BlockRole br) dmg = br.reduceHit(dmg);
         defender.hp = Math.max(0, defender.hp - dmg);
-        System.out.printf("[Завдання 39] %s атакує %s на %d шкоди (Залишок HP: %d)%n",
-                attacker.getName(), defender.getName(), dmg, defender.hp);
+        System.out.printf("Завдання 39: %s -> %s: %d шкоди (HP=%d)%n",
+                attacker.title(), defender.title(), dmg, defender.hp);
     }
 }
